@@ -32,7 +32,7 @@ export default function TrustSection() {
                 Mobile App for Drivers
               </h3>
               <p className="mb-5 text-sm leading-relaxed text-gray-500">
-                Drivers can see their assigned jobs, get directions, update status, upload photos, and provide signatures — all from their phone.
+                Drivers can view assigned jobs, navigate to pickup and delivery locations, update shipment statuses, and upload delivery photos and customer signatures—all from their mobile devices.
               </p>
               <div className="flex flex-wrap gap-2">
                 <a
@@ -78,7 +78,7 @@ export default function TrustSection() {
                 <h3 className="text-lg font-bold text-gray-900">Trust &amp; Safety</h3>
               </div>
               <p className="mb-7 text-sm text-orange-800/70">
-                A safer, more reliable marketplace for household moving.
+                A safer, more reliable marketplace for the household goods moving industry.
               </p>
 
               <div className="grid grid-cols-4 gap-3">

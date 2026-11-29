@@ -24,7 +24,7 @@ export default function TiersSection() {
             Choose the access that fits your business.
           </h2>
           <p className="mt-2 text-sm text-gray-500">
-            Three levels designed for movers, carriers, and moving brokers.
+            Three access levels designed for moving companies, carriers, and household goods brokers.
           </p>
         </div>
 
@@ -37,8 +37,8 @@ export default function TiersSection() {
             </span>
             <h3 className="text-xl font-bold text-gray-900">Bulletin Board</h3>
             <div className="mt-1 flex items-baseline gap-2">
+              <span className="text-sm text-gray-400">Free Forever —</span>
               <span className="text-3xl font-bold text-gray-900">$0</span>
-              <span className="text-sm text-gray-400">forever free</span>
             </div>
             <ul className="mb-8 mt-6 flex-1 space-y-3">
               {[
@@ -72,7 +72,7 @@ export default function TiersSection() {
               TIER 1B
             </span>
             <h3 className="text-xl font-bold text-white">Bulletin Plus</h3>
-            <p className="mt-1 text-sm text-white/50">Low monthly fee</p>
+            <p className="mt-1 text-sm text-white/50">Affordable Monthly Subscription</p>
             <ul className="mb-8 mt-6 flex-1 space-y-3">
               {[
                 'Higher listing and browsing limits',

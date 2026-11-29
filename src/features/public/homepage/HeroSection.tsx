@@ -88,9 +88,9 @@ export default function HeroSection() {
 
             <p className="max-w-[420px] text-sm leading-[1.65] text-white">
               Connect moving companies, carriers,<br />
-              and moving brokers. Find loads, post<br />
-              available trailer space, and coordinate<br />
-              moves in one place.
+              and moving brokers. Find household goods<br />
+              loads, post available trailer space, and<br />
+              coordinate moves—all in one place.
             </p>
           </div>
         </div>
@@ -112,8 +112,8 @@ export default function HeroSection() {
             </div>
             <div className="flex-1 text-white">
               <p className="text-xs font-bold leading-tight opacity-90">I&apos;m a</p>
-              <p className="text-sm font-bold leading-tight">Moving Company</p>
-              <p className="mt-1 text-xs leading-snug opacity-80">Post a move or<br />find a carrier</p>
+              <p className="text-sm font-bold leading-tight">Moving Company —</p>
+              <p className="mt-1 text-xs leading-snug opacity-80">Post a Move or<br />Find a Carrier</p>
             </div>
             <div className="shrink-0">
               <ArrowCircle />
@@ -130,8 +130,8 @@ export default function HeroSection() {
               <TruckIcon />
             </div>
             <div className="flex-1 text-white">
-              <p className="text-sm font-bold leading-tight">I&apos;m a Carrier</p>
-              <p className="mt-1 text-xs leading-snug opacity-80">Find loads or post<br />empty space</p>
+              <p className="text-sm font-bold leading-tight">              I&apos;m a Carrier —</p>
+                            <p className="mt-1 text-xs leading-snug opacity-80">Find Loads or Post<br />Available Space</p>
             </div>
             <div className="shrink-0">
               <ArrowCircle />
@@ -148,8 +148,8 @@ export default function HeroSection() {
             </div>
             <div className="flex-1 text-gray-900">
               <p className="text-xs font-bold leading-tight opacity-70">I&apos;m a</p>
-              <p className="text-sm font-bold leading-tight">Moving Broker</p>
-              <p className="mt-1 text-xs leading-snug opacity-50">Find moves<br />to cover.</p>
+              <p className="text-sm font-bold               leading-tight">Household Goods Broker —</p>
+                            <p className="mt-1 text-xs leading-snug opacity-50">Find Moving Companies or Carriers<br />to Cover Your Jobs.</p>
             </div>
             <div className="shrink-0">
               <ArrowCircle dark />

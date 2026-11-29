@@ -91,7 +91,7 @@ export default function FaqSection() {
             Frequently Asked Questions
           </h2>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-gray-500">
-            Everything you need to know about our graduated moving marketplace tiers, vetting, and binding move confirmations.
+            Everything you need to know about our membership plans, business verification, load listings, bidding, and job confirmations.
           </p>
         </div>
 
