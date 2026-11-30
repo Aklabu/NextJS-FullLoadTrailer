@@ -10,7 +10,7 @@ import {
 export const metadata: Metadata = {
   title: 'Contact Us — FTL Assist | FullTrailerLoad',
   description:
-    'Have questions or want to get started with FTL Assist? Send us a message or contact us directly.',
+    'Need help managing your moving operations? Contact us to learn how FTL Assist can support your business.',
 };
 
 export default function ContactPage() {
@@ -32,9 +32,9 @@ export default function ContactPage() {
           Contact Us – FTL Assist
         </h2>
         <p className="text-sm" style={{ color: '#6b7280' }}>
-          Have questions or want to get started with FTL Assist?
+          Need help managing your moving operations? Contact us to learn how FTL Assist can support your business.
           <br />
-          Send us a message or contact us directly.
+          Complete the form below or contact our team directly.
         </p>
       </div>
 

@@ -9,7 +9,7 @@ const services = [
     ),
   },
   {
-    label: 'Job & Driver\nManagement',
+    label: 'Job and Driver\nManagement',
     icon: (
       <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
         <rect x="3" y="4" width="18" height="16" rx="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -27,7 +27,7 @@ const services = [
     ),
   },
   {
-    label: 'Closing\nSheets',
+    label: 'Job Closing\nSheets',
     icon: (
       <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6M9 16h6M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2z" />

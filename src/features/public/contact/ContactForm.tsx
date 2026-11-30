@@ -10,6 +10,7 @@ interface FormState {
   companyName: string;
   phone: string;
   email: string;
+  serviceType: string;
   fleetSize: string;
   message: string;
 }
@@ -26,12 +27,23 @@ const FLEET_SIZES = [
   '50+ Trucks',
 ];
 
+const SERVICE_TYPES = [
+  'What service do you need?',
+  'Dispatch Support',
+  'Job and Driver Management',
+  'Route Planning',
+  'Job Closing Sheets',
+  'Operational Coordination',
+  'General Inquiry',
+];
+
 export default function ContactForm() {
   const [form, setForm] = useState<FormState>({
     fullName: '',
     companyName: '',
     phone: '',
     email: '',
+    serviceType: '',
     fleetSize: '',
     message: '',
   });
@@ -66,6 +78,7 @@ export default function ContactForm() {
       company_name: 'companyName',
       phone: 'phone',
       email: 'email',
+      service_type: 'serviceType',
       fleet_size: 'fleetSize',
       message: 'message',
     };
@@ -92,6 +105,7 @@ export default function ContactForm() {
         email: form.email.trim(),
         message: form.message.trim(),
         ...(form.companyName.trim() && { company_name: form.companyName.trim() }),
+        ...(form.serviceType && { service_type: form.serviceType }),
         ...(form.fleetSize && { fleet_size: form.fleetSize }),
       });
       setStatus('success');
@@ -211,7 +225,26 @@ export default function ContactForm() {
           </div>
         </div>
 
-        {/* Row 3: Fleet size dropdown */}
+        {/* Row 3: Service Type dropdown */}
+        <div>
+          <select
+            id="cf-serviceType"
+            name="serviceType"
+            value={form.serviceType}
+            onChange={handleChange}
+            disabled={isSubmitting}
+            className="w-full rounded-lg border border-[#d1d5db] px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#fc3f07]/20"
+            style={{ color: form.serviceType ? '#1a1a1a' : '#9ca3af' }}
+          >
+            {SERVICE_TYPES.map((s, i) => (
+              <option key={s} value={i === 0 ? '' : s} disabled={i === 0}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Row 4: Fleet size dropdown */}
         <div>
           <select
             id="cf-fleetSize"
@@ -230,7 +263,7 @@ export default function ContactForm() {
           </select>
         </div>
 
-        {/* Row 4: Message */}
+        {/* Row 5: Message */}
         <div>
           <textarea
             id="cf-message"

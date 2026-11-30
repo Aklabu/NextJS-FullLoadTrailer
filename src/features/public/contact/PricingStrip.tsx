@@ -29,10 +29,10 @@ export default function PricingStrip() {
           {/* Text */}
           <div>
             <p className="text-base sm:text-lg font-bold" style={{ color: '#1a1a1a' }}>
-              FTL Assist is a flat percentage.
+              FTL Assist is offered for a flat percentage of the agreed job amount.
             </p>
             <p className="text-sm mt-0.5" style={{ color: '#6b7280' }}>
-              Pricing depends on your fleet size and workload.
+              Our pricing is based on fleet size and operational workload.
             </p>
           </div>
         </div>

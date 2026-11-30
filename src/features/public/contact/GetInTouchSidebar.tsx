@@ -1,7 +1,7 @@
 const methods = [
   {
     label: 'Call Us',
-    description: '1800 996 8658',
+    description: '1-800-996-8658',
     href: 'tel:18009968658',
     icon: (
       <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">

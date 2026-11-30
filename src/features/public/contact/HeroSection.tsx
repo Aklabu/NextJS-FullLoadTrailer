@@ -76,7 +76,7 @@ export default function ContactHero() {
           style={{ color: 'rgba(255,255,255,0.75)' }}
         >
           Operational Support for<br />
-          <span className="font-semibold text-white">Household Goods Movers</span>
+          <span className="font-semibold text-white">Professional Operations Support for Household Goods Moving Companies</span>
         </p>
 
         {/* Divider line */}
