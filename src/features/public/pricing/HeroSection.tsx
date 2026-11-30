@@ -35,7 +35,7 @@ export default function PricingHero() {
         <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#d93506', display: 'inline-block' }} />
         TRANSPARENT PRICING &amp; ARCHITECTURE TIERS
         <span style={{ color: '#d1d5db' }}>|</span>
-        <span style={{ color: '#6b7280', fontWeight: 400 }}>ZERO HIDDEN BROKER SKIM</span>
+        <span style={{ color: '#6b7280', fontWeight: 400 }}>NO HIDDEN FEES</span>
       </div>
 
       {/* Headline */}
@@ -74,7 +74,7 @@ export default function PricingHero() {
           lineHeight: 1.6,
         }}
       >
-        Instant spot bulletin or legally binding digital execution with escrow protection. Choose what fits your volume.
+        Instant spot bulletin or structured marketplace with verification and transaction tools. Choose what fits your volume.
       </p>
 
       {/* Audience toggle */}
