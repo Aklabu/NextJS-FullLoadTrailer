@@ -4,15 +4,15 @@ const demandSteps = [
     body: 'Specify origin, destination, cubic footage, weight, access requirements, and choose between a fixed price or open bidding window for your household goods move.',
   },
   {
-    title: 'Screen Verified Movers In Real Time',
-    body: 'Incoming bids reveal carrier USDOT authority, active cargo insurance, safety ratings, and historic on-time completion performance.',
+    title: 'Review Carrier Information',
+    body: 'Incoming bids reveal carrier USDOT authority, active cargo insurance, safety ratings, and available performance and business history.',
   },
   {
     title: 'Negotiate Counteroffers Transparently',
     body: 'Accept the best quote or send binding counteroffers. Expiration timers create urgency without endless phone tag or back-and-forth emails.',
   },
   {
-    title: 'Binding Move Confirmation & Encrypted Handshake',
+    title: 'Binding Move Confirmation & Digital Job Confirmation',
     body: 'Receive instant system-signed move confirmations, HHG bill of lading generation, and direct job-linked in-platform messaging in your dashboard.',
   },
 ];
@@ -24,10 +24,10 @@ const supplySteps = [
   },
   {
     title: 'Direct Transparent Bidding',
-    body: 'Place bids at your true cost. See real-time market feedback and connect directly with moving companies and brokers — no mystery middlemen cutting your margin.',
+    body: 'Place bids at your true cost. See real-time market feedback and connect directly with moving companies and brokers.',
   },
   {
-    title: 'Post Available Return Capacity',
+    title: 'Post Available Return Space',
     body: 'Reverse listing broadcasts your scheduled destination and available truck space, letting verified moving companies book your empty return before you arrive.',
   },
   {
@@ -150,7 +150,7 @@ export default function RolesSection() {
                   </div>
                   <div>
                     <h3 style={{ fontFamily: 'Georgia, serif', fontSize: 20, fontWeight: 400, color: '#2b2420' }}>Moving Companies &amp; Brokers</h3>
-                    <div style={{ fontSize: 12, color: '#7a7168' }}>Demand-side move workflow</div>
+                    <div style={{ fontSize: 12, color: '#7a7168' }}>Workflow for Moving Companies and Brokers</div>
                   </div>
                 </div>
                 <span
@@ -233,8 +233,8 @@ export default function RolesSection() {
                     🚚
                   </div>
                   <div>
-                    <h3 style={{ fontFamily: 'Georgia, serif', fontSize: 20, fontWeight: 400, color: '#2b2420' }}>HHG Carriers &amp; Owner-Operators</h3>
-                    <div style={{ fontSize: 12, color: '#7a7168' }}>Capacity-side fulfillment workflow</div>
+                    <h3 style={{ fontFamily: 'Georgia, serif', fontSize: 20, fontWeight: 400, color: '#2b2420' }}>Household Goods Carriers</h3>
+                    <div style={{ fontSize: 12, color: '#7a7168' }}>Workflow for Carriers</div>
                   </div>
                 </div>
                 <span
@@ -267,7 +267,7 @@ export default function RolesSection() {
                   color: '#2b2420',
                 }}
               >
-                <span>✅ Zero mystery middlemen &amp; direct moving company negotiations</span>
+                <span>✅ Connect directly with moving companies and brokers.</span>
                 <span
                   style={{
                     background: '#fc3f07',

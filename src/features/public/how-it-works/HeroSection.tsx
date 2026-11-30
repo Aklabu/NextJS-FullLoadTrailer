@@ -26,8 +26,6 @@ export default function HeroSection() {
           color: '#2b2420',
         }}
       >
-        How FullTrailerLoad Powers
-        <br />
         <span
           style={{
             color: '#fc3f07',
@@ -36,7 +34,7 @@ export default function HeroSection() {
             textUnderlineOffset: 8,
           }}
         >
-          Household Goods Moving
+          How FullTrailerLoad Works
         </span>
       </h1>
 
@@ -51,7 +49,7 @@ export default function HeroSection() {
           fontSize: 16,
         }}
       >
-        Whether you are coordinating household goods moves or listing available truck capacity, discover our graduated platform — from community bulletin board to legally binding move confirmation.
+        Whether you are coordinating household goods moves or listing available truck capacity, use our platform to post household goods jobs, find available capacity, compare bids, and coordinate moves.
       </p>
 
       {/* Role pills */}

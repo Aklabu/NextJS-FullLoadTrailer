@@ -6,7 +6,7 @@ const phases = [
     title: 'Post & Broadcast',
     description:
       "Moving companies and brokers post household goods jobs with origin, destination, cubic footage, and move date — or broadcast instant Tier 1 bulletin notices to find available capacity fast.",
-    footerLeft: '✅ Real-Time Availability Pinging',
+    footerLeft: '✅ Real-Time Availability Notifications',
     badge: 'AUTO ACTIVE',
     badgeStyle: { background: '#dff1e4', color: '#3f8f5f' },
   },
@@ -14,10 +14,10 @@ const phases = [
     num: '02',
     phase: 'PHASE 2',
     icon: '🛡️',
-    title: 'USDOT Vetting & Bidding',
+    title: 'Carrier Verification & Bidding',
     description:
-      'Carriers submit structured bids. Automated pipelines verify live USDOT authority, cargo insurance, and safety compliance while multi-round transparent counteroffers resolve in minutes.',
-    footerLeft: '📋 Immutable Counter Logs',
+      'Carriers submit structured bids. Carrier information, operating authority, and insurance can be checked to help businesses make informed decisions.',
+    footerLeft: '📋 Recorded Bids and Counteroffers',
     badge: 'FMCSA LIVE',
     badgeStyle: { background: '#fbe6b8', color: '#a9782c' },
   },
@@ -25,9 +25,9 @@ const phases = [
     num: '03',
     phase: 'PHASE 3',
     icon: '🔖',
-    title: 'Lock-in & Move Confirmation',
+    title: 'Confirm the Job',
     description:
-      'Digital move confirmation handshake creates a unified Master Job ID. Legally binding confirmations execute automatically, opening a secure encrypted job-channel for all communication.',
+      'Once both parties agree, the platform creates a job confirmation with a unique job number. Legally binding confirmations execute automatically, opening a secure encrypted job-channel for all communication.',
     footerLeft: '🔒 Direct Settlement',
     badge: 'ZERO BROKERS',
     badgeStyle: { background: '#fbeee0', color: '#7a7168' },
@@ -61,7 +61,7 @@ export default function ExecutionSection() {
                 marginBottom: 8,
               }}
             >
-              EXECUTION CADENCE
+              How the Process Works
             </p>
             <h2
               style={{
@@ -82,7 +82,7 @@ export default function ExecutionSection() {
               maxWidth: 320,
             }}
           >
-            Programmatic checkpoints eliminate missed connections, phone tag, and double-brokering across every stage.
+            Our organized process helps reduce missed connections, unnecessary calls, and unauthorized double brokering.
           </p>
         </div>
 
