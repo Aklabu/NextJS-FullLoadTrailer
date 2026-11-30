@@ -9,11 +9,11 @@ const demandSteps = [
   },
   {
     title: 'Negotiate Counteroffers Transparently',
-    body: 'Accept the best quote or send binding counteroffers. Expiration timers create urgency without endless phone tag or back-and-forth emails.',
+    body: 'Accept the best quote or send counteroffers. Expiration timers create urgency without endless phone tag or back-and-forth emails.',
   },
   {
-    title: 'Binding Move Confirmation & Digital Job Confirmation',
-    body: 'Receive instant system-signed move confirmations, HHG bill of lading generation, and direct job-linked in-platform messaging in your dashboard.',
+    title: 'Job Confirmation & Digital Job Confirmation',
+    body: 'Receive system-generated job confirmations, HHG bill of lading generation, and direct job-linked in-platform messaging in your dashboard.',
   },
 ];
 
@@ -31,8 +31,8 @@ const supplySteps = [
     body: 'Reverse listing broadcasts your scheduled destination and available truck space, letting verified moving companies book your empty return before you arrive.',
   },
   {
-    title: 'Guaranteed Move Lock & Swift Settlement',
-    body: 'Accepted bids lock into a binding move confirmation with clear payment terms and fast digital settlement upon job completion and delivery confirmation.',
+    title: 'Job Confirmation & Swift Settlement',
+    body: 'Accepted bids create a job confirmation with clear payment terms and digital settlement upon job completion and delivery confirmation.',
   },
 ];
 

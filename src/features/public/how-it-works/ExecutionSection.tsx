@@ -27,9 +27,9 @@ const phases = [
     icon: '🔖',
     title: 'Confirm the Job',
     description:
-      'Once both parties agree, the platform creates a job confirmation with a unique job number. Legally binding confirmations execute automatically, opening a secure encrypted job-channel for all communication.',
+      'Once both parties agree, the platform creates a job confirmation with a unique job number. Confirmations are recorded automatically, opening a secure encrypted job-channel for all communication.',
     footerLeft: '🔒 Direct Settlement',
-    badge: 'ZERO BROKERS',
+    badge: 'DIRECT CONNECTION',
     badgeStyle: { background: '#fbeee0', color: '#7a7168' },
   },
 ];

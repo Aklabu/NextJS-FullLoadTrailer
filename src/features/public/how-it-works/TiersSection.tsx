@@ -6,10 +6,10 @@ const tier1Items = [
 ];
 
 const tier2Items = [
-  { text: 'Automated live FMCSA/USDOT authority check & insurance verification' },
-  { text: 'Structured counteroffers with legal offer & acceptance audit stamps' },
-  { text: 'Automated Move Confirmation generation with unique Master Job ID' },
-  { text: 'Encrypted job-scoped messaging shielding both parties from circumvention' },
+  { text: 'Access to FMCSA/USDOT authority and insurance verification information' },
+  { text: 'Structured counteroffers with recorded offer and acceptance timestamps' },
+  { text: 'Job confirmation generation with unique job ID' },
+  { text: 'Job-scoped messaging to keep communication organized' },
 ];
 
 export default function TiersSection() {
@@ -27,7 +27,7 @@ export default function TiersSection() {
             textTransform: 'uppercase',
           }}
         >
-          GRADUATED FRAMEWORK
+          CHOOSE YOUR MEMBERSHIP LEVEL
         </p>
         <h2
           style={{
@@ -85,10 +85,10 @@ export default function TiersSection() {
             </div>
 
             <h3 style={{ fontFamily: 'Georgia, serif', fontSize: 26, fontWeight: 400, color: '#2b2420', marginBottom: 12 }}>
-              Community Bulletin Board
+              Basic Bulletin Board
             </h3>
             <p style={{ fontSize: 14, color: '#7a7168', marginBottom: 20, lineHeight: 1.6 }}>
-              Engineered for rapid broadcast of urgent spot capacity and peer-to-peer phone or email connections without regulatory platform escrow.
+              Post available jobs and trailer space and connect with other businesses.
             </p>
 
             <ul style={{ listStyle: 'none' }}>
@@ -152,16 +152,16 @@ export default function TiersSection() {
                   color: '#fff',
                 }}
               >
-                Legally Binding Contract
+                Advanced Features
               </span>
               <span style={{ fontSize: 11, fontWeight: 700, color: '#7a7168', letterSpacing: 0.5 }}>● TIER 2 ARCHITECTURE</span>
             </div>
 
             <h3 style={{ fontFamily: 'Georgia, serif', fontSize: 26, fontWeight: 400, color: '#2b2420', marginBottom: 12 }}>
-              Binding Digital Marketplace
+              Advanced Digital Marketplace
             </h3>
             <p style={{ fontSize: 14, color: '#7a7168', marginBottom: 20, lineHeight: 1.6 }}>
-              Full compliance automation: FMCSA programmatic authorization, encrypted in-platform counterbidding, and instant enforceable digital rate confirmations.
+              Advanced tools for carrier verification, bidding, job confirmations, and communication.
             </p>
 
             <ul style={{ listStyle: 'none' }}>
@@ -186,19 +186,6 @@ export default function TiersSection() {
               }}
             >
               <span>Ideal for: Dedicated Moving Lanes &amp; Enterprise Fleets</span>
-              <span
-                style={{
-                  background: '#fc3f07',
-                  color: '#fff',
-                  padding: '3px 10px',
-                  borderRadius: 999,
-                  fontWeight: 700,
-                  fontSize: 10,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                Full Escrow Protection
-              </span>
             </div>
           </div>
         </div>
