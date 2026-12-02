@@ -36,7 +36,7 @@ export const footerLinks: NavItem[] = [
   { label: 'Track Shipment', href: '/tracking' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
-  { label: 'Terms of Service', href: '/terms' },
+  { label: 'Terms & Conditions', href: '/terms' },
   { label: 'Privacy Policy', href: '/privacy' },
 ];
 

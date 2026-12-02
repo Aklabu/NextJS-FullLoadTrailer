@@ -13,7 +13,7 @@ export const privacyContent = {
     },
     {
       heading: 'How We Use Your Information',
-      body: 'We use your information to create and manage your account and verify your identity and company credentials; to operate the Bulletin Board and Marketplace, including matching loads and capacity, processing bids and counteroffers, and generating booking confirmations with unique Master Job IDs; to facilitate in-platform messaging between transaction parties; to send transactional emails including bid notifications, booking confirmations, verification status updates, and account alerts; to enforce our Terms of Service, including anti-disintermediation rules; to detect and prevent fraud, abuse, and unauthorised access; to improve the Platform through analytics and usage data; and to comply with applicable legal obligations.',
+      body: 'We use your information to create and manage your account and verify your identity and company credentials; to operate the Bulletin Board and Marketplace, including matching loads and capacity, processing bids and counteroffers, and generating booking confirmations with unique Master Job IDs; to facilitate in-platform messaging between transaction parties; to send transactional emails including bid notifications, booking confirmations, verification status updates, and account alerts; to enforce our Terms & Conditions, including anti-disintermediation rules; to detect and prevent fraud, abuse, and unauthorised access; to improve the Platform through analytics and usage data; and to comply with applicable legal obligations.',
     },
     {
       heading: 'Information Sharing',

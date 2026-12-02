@@ -1,4 +1,4 @@
-// Shared layout for Terms of Service and Privacy Policy.
+// Shared layout for Terms & Conditions and Privacy Policy.
 // Content is passed as sections — easy to replace with CMS data later.
 
 interface Section {

@@ -175,7 +175,7 @@ export default function StepPassword({ fields, errors, onChange }: Props) {
 
       <p className="text-xs text-neutral-400">
         By creating an account you agree to our{' '}
-        <a href="/terms" className="text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]" target="_blank" rel="noopener noreferrer">Terms of Service</a>
+        <a href="/terms" className="text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]" target="_blank" rel="noopener noreferrer">Terms & Conditions</a>
         {' '}and{' '}
         <a href="/privacy" className="text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
       </p>
