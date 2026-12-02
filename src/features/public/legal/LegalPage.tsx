@@ -39,7 +39,7 @@ export default function LegalPage({ badge, title, effectiveDate, intro, sections
         </div>
 
         {/* Intro */}
-        <p className="mb-8 text-sm leading-relaxed text-neutral-600">{intro}</p>
+        <p className="mb-8 text-sm leading-relaxed text-neutral-600 text-justify">{intro}</p>
 
         {/* Sections */}
         <div className="space-y-8">
@@ -52,7 +52,7 @@ export default function LegalPage({ badge, title, effectiveDate, intro, sections
               >
                 {i + 1}. {s.heading}
               </h2>
-              <p className="text-sm leading-[1.8] text-neutral-600">{s.body}</p>
+              <p className="text-sm leading-[1.8] text-neutral-600 text-justify">{s.body}</p>
             </section>
           ))}
         </div>
