@@ -16,12 +16,6 @@ interface FormFields {
   password: string;
 }
 
-const BRAND_STATS = [
-  { value: '2,400+', label: 'Loads posted monthly' },
-  { value: '99.4%', label: 'Verified carrier network' },
-  { value: '14 min', label: 'Avg first counteroffer' },
-];
-
 // Spinner SVG used in both submit buttons
 function Spinner() {
   return (
@@ -174,14 +168,6 @@ export default function LoginPage() {
         <p className="mt-5 max-w-[320px] text-sm leading-relaxed text-white/60">
           From community bulletin board to binding rate handshakes — everything on one verified platform.
         </p>
-        <div className="mt-10 grid grid-cols-3 gap-4">
-          {BRAND_STATS.map((s) => (
-            <div key={s.label}>
-              <div className="text-xl font-bold text-white">{s.value}</div>
-              <div className="mt-0.5 text-[11px] leading-tight text-white/50">{s.label}</div>
-            </div>
-          ))}
-        </div>
       </div>
       <p className="text-[11px] text-white/30">Verified carriers · Binding rate confirmations · In-platform messaging</p>
     </div>
