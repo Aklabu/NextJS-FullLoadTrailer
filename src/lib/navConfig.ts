@@ -34,7 +34,6 @@ export const profileDropdownItems: NavItem[] = [
 // Footer links
 export const footerLinks: NavItem[] = [
   { label: 'Track Shipment', href: '/tracking' },
-  { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
   { label: 'Terms & Conditions', href: '/terms' },
   { label: 'Privacy Policy', href: '/privacy' },
