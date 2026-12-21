@@ -176,7 +176,11 @@ export default function LoadDetailPage({ id }: Props) {
     // Optimistic update first — revert on error
     const prevLoad = load;
     const updatedBids = load.bids.map((b) => {
-      if (b.id !== bidId) return action === 'accept' ? { ...b, status: 'rejected' } : b;
+      if (b.id !== bidId) {
+        // Accepting closes other live bids only — settled bids keep their status
+        const isLive = b.status === 'pending' || b.status === 'countered';
+        return action === 'accept' && isLive ? { ...b, status: 'rejected' } : b;
+      }
       if (action === 'accept') return { ...b, status: 'accepted' };
       if (action === 'reject') return { ...b, status: 'rejected' };
       if (action === 'counter' && amount) return { ...b, status: 'countered', counter_amount: String(amount) };
