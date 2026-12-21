@@ -87,6 +87,8 @@ export default function LoginPage() {
         if (code === 'email_not_verified') { setIsNotVerified(true); setStep1State('idle'); return; }
         // Marketplace account pending admin approval
         if (code === 'account_not_verified') { setIsPending(true); setStep1State('idle'); return; }
+        // Rate limited — the password may well be correct
+        if (err.status === 429) { setStep1Error(err.message); setStep1State('error'); return; }
         // Surface the detail message from the API, fall back to generic
         setStep1Error(err.errors?.detail as string || 'Invalid email or password.');
       } else {
@@ -132,8 +134,10 @@ export default function LoginPage() {
       await loginStep1(fields.email.trim(), fields.password);
       startResendCooldown();
       setStep2Error('');
-    } catch {
-      setStep2Error('Could not resend code. Please try again.');
+    } catch (err) {
+      setStep2Error(
+        err instanceof ApiError && err.status === 429 ? err.message : 'Could not resend code. Please try again.'
+      );
     }
   }
 

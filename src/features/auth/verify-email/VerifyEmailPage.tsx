@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { verifyOtp, type EmailVerifiedData } from '@/features/auth/api/authApi';
+import { verifyOtp, resendVerification, type EmailVerifiedData } from '@/features/auth/api/authApi';
 import { ApiError } from '@/lib/api/client';
 
 type PageState = 'idle' | 'loading' | 'error' | 'success';
@@ -89,12 +89,18 @@ export default function VerifyEmailPage() {
     }
   }
 
-  // Resend — there is no dedicated resend endpoint; instruct user to re-register
-  // The API will resend OTP on a fresh /register/ call with the same email
   async function handleResend() {
     if (resendCooldown > 0) return;
-    // Navigate back to register so the user can re-submit and trigger a new OTP
-    router.push(`/auth/register?email=${encodeURIComponent(email)}`);
+    try {
+      await resendVerification(email);
+      setOtpCode('');
+      setErrorMsg('');
+      setPageState('idle');
+      startCooldown();
+    } catch (err) {
+      setPageState('error');
+      setErrorMsg(err instanceof ApiError ? err.message : 'Unable to connect. Check your internet and try again.');
+    }
   }
 
   const isLoading = pageState === 'loading';

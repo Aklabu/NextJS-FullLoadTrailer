@@ -28,7 +28,10 @@ function getNotificationIcon(type: string): string {
     case 'bid_countered':
       return '🔄';
     case 'counter_accepted':
+    case 'bid_accepted':
       return '✅';
+    case 'bid_rejected':
+      return '❌';
     case 'review_received':
       return '⭐';
     case 'new_message':
@@ -43,7 +46,13 @@ function getNotificationLink(notification: Notification): string {
   
   switch (target.kind) {
     case 'load':
+      // These types go to carriers, who have their own load page
+      if (type === 'bid_countered' || type === 'bid_rejected') {
+        return `/marketplace/carrier/loads/${target.id}`;
+      }
       return `/marketplace/loads/${target.id}`;
+    case 'booking':
+      return `/marketplace/booking/${target.id}`;
     case 'conversation':
       return `/messages/${target.id}`;
     case 'review':

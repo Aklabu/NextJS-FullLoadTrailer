@@ -172,6 +172,15 @@ export async function verifyOtp(params: {
   });
 }
 
+// POST /api/accounts/otp/resend/  — re-sends the email verification code, always 200
+export async function resendVerification(email: string): Promise<{ success: boolean; message: string }> {
+  return apiFetch<{ success: boolean; message: string }>('/api/accounts/otp/resend/', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+    skipAuth: true,
+  });
+}
+
 // POST /api/accounts/token/refresh/  — exchange refresh token for new access+refresh pair
 export async function refreshTokens(refresh: string): Promise<{ access: string; refresh: string }> {
   return apiFetch<{ access: string; refresh: string }>('/api/accounts/token/refresh/', {

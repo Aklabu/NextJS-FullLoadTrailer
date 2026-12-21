@@ -4,6 +4,8 @@ export type NotificationType =
   | 'bid_placed'
   | 'bid_countered'
   | 'counter_accepted'
+  | 'bid_accepted'
+  | 'bid_rejected'
   | 'review_received'
   | 'new_message';
 
@@ -17,7 +19,7 @@ export interface NotificationActor {
 }
 
 export interface NotificationTarget {
-  kind: 'load' | 'conversation' | 'review' | 'bid';
+  kind: 'load' | 'booking' | 'conversation' | 'review' | 'bid';
   id: string;
 }
 
@@ -60,6 +62,8 @@ export interface NotificationPreferences {
   bid_placed: boolean;
   bid_countered: boolean;
   counter_accepted: boolean;
+  bid_accepted: boolean;
+  bid_rejected: boolean;
   review_received: boolean;
   new_message: boolean;
 }

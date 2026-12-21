@@ -105,6 +105,8 @@ function mapNotificationType(type: string): RecentActivity['type'] {
     case 'bid_placed':
     case 'bid_countered':
     case 'counter_accepted':
+    case 'bid_accepted':
+    case 'bid_rejected':
       return 'bid';
     case 'new_message':
       return 'message';
@@ -119,7 +121,13 @@ function buildNotificationLink(notif: any): string | undefined {
 
   switch (target.kind) {
     case 'load':
+      // These types go to carriers, who have their own load page
+      if (notif.type === 'bid_countered' || notif.type === 'bid_rejected') {
+        return `/marketplace/carrier/loads/${target.id}`;
+      }
       return `/marketplace/loads/${target.id}`;
+    case 'booking':
+      return `/marketplace/booking/${target.id}`;
     case 'conversation':
       return `/messages/${target.id}`;
     case 'bid':

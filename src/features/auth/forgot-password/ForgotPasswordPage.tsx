@@ -140,10 +140,10 @@ export default function ForgotPasswordPage() {
       setStep(2);
       setStepState('idle');
       setResendCooldown(60);
-    } catch {
-      // Only fires on network error — forgotPassword always returns 200
+    } catch (err) {
+      // Fires on network errors, an invalid email or rate limiting
       setStepState('error');
-      setErrorMsg('Unable to connect. Check your internet and try again.');
+      setErrorMsg(err instanceof ApiError ? err.message : 'Unable to connect. Check your internet and try again.');
     }
   }
 
@@ -185,9 +185,9 @@ export default function ForgotPasswordPage() {
       await forgotPassword(email.trim());
       setStepState('idle');
       setResendCooldown(60);
-    } catch {
+    } catch (err) {
       setStepState('error');
-      setErrorMsg('Failed to resend. Please try again.');
+      setErrorMsg(err instanceof ApiError ? err.message : 'Failed to resend. Please try again.');
     }
   }
 
