@@ -39,9 +39,10 @@ interface SendMessageApiResponse {
 
 // ─── Payload ─────────────────────────────────────────────────────────────────
 
+// client_id is echoed in the live broadcast so the sender can match its pending copy.
 // Exactly one of conversation_id or recipient_id must be provided.
 // At least one of body or attachments must be present.
-export type SendMessagePayload =
+export type SendMessagePayload = { client_id?: string } & (
   | {
       // Mode A — reply in an existing conversation
       conversation_id: string;
@@ -62,7 +63,8 @@ export type SendMessagePayload =
       board_post_id?: string;
       body?: string;
       attachments?: File[];
-    };
+    }
+);
 
 // ─── POST /api/messages/send/ ────────────────────────────────────────────────
 
@@ -85,6 +87,7 @@ export async function sendMessage(payload: SendMessagePayload): Promise<SendMess
     if (payload.board_post_id) form.append('board_post_id', payload.board_post_id);
   }
 
+  if (payload.client_id) form.append('client_id', payload.client_id);
   if (payload.body) form.append('body', payload.body);
   if (payload.attachments?.length) {
     for (const file of payload.attachments) {

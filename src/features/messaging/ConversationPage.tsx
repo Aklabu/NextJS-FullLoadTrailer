@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { getConversationThread, markConversationRead } from './api/conversationAPI';
 import { sendMessage } from './api/messagingAPI';
 import { createDirectMessageSocket } from './api/wsMessagingAPI';
+import { confirmMessage, createTempId, hasGap, mergeLatest } from './messageList';
+import { useNotifications } from '@/features/notifications';
 import { ApiError } from '@/lib/api/client';
 import { getMe } from '@/features/auth/api/authApi';
 import type { ThreadMessage, ConversationDetail } from './api/conversationAPI';
@@ -21,8 +23,7 @@ const JOB_STATUS_STYLES: Record<string, { bg: string; text: string }> = {
 const WS_STATUS_STYLES: Record<WsStatus, { color: string; label: string }> = {
   connecting: { color: '#f59e0b', label: 'Connecting…' },
   open:       { color: '#22c55e', label: 'Live' },
-  closed:     { color: '#9ca3af', label: 'Disconnected' },
-  error:      { color: '#ef4444', label: 'Connection error' },
+  reconnecting: { color: '#ef4444', label: 'Reconnecting…' },
 };
 
 function formatTime(iso: string) {
@@ -67,7 +68,6 @@ export default function ConversationPage({ conversationId }: Props) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [currentUserName, setCurrentUserName] = useState<string | null>(null);
-  const [oldestMessageId, setOldestMessageId] = useState<string | undefined>(undefined);
   const [hasMore, setHasMore] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [wsStatus, setWsStatus] = useState<WsStatus>('connecting');
@@ -80,10 +80,21 @@ export default function ConversationPage({ conversationId }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
-  // Stored socket handle so handleSend can call socket.send() for text-only messages
-  const socketRef = useRef<ReturnType<typeof createDirectMessageSocket> | null>(null);
-  // Dedup set — prevents WS broadcast of own REST-sent messages from duplicating
-  const messageIdsRef = useRef<Set<string>>(new Set());
+  // Latest messages for the socket callbacks, which outlive a render
+  const messagesRef = useRef<ThreadMessage[]>([]);
+  // A message arrived while the tab was hidden and still has to be marked as read
+  const unseenRef = useRef(false);
+  const { refreshUnreadCounts } = useNotifications();
+
+  // Mark the thread as read and update the navbar badge
+  const markRead = useCallback(async () => {
+    try {
+      await markConversationRead(conversationId);
+      await refreshUnreadCounts();
+    } catch {
+      // Non-critical — the next message or visit marks it again
+    }
+  }, [conversationId, refreshUnreadCounts]);
 
   // Load thread + current user in parallel
   const loadThread = useCallback(async () => {
@@ -99,51 +110,60 @@ export default function ConversationPage({ conversationId }: Props) {
       setCurrentUserId(me.data.id);
       setCurrentUserName(me.data.name);
       setHasMore(data.messages.length === 30);
-      setOldestMessageId(data.messages[0]?.id);
-      markConversationRead(conversationId).catch(() => undefined);
+      markRead();
     } catch (err) {
       setLoadError(err instanceof ApiError ? err.message : 'Failed to load conversation.');
     } finally {
       setLoading(false);
     }
-  }, [conversationId]);
+  }, [conversationId, markRead]);
 
   useEffect(() => { loadThread(); }, [loadThread]);
+
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
 
   // Open WS once REST history is loaded
   useEffect(() => {
     if (loading) return;
-    setWsStatus('connecting');
+
+    const markSeen = () => {
+      if (document.hidden) { unseenRef.current = true; return; }
+      unseenRef.current = false;
+      markRead();
+    };
+
+    // Fetch anything sent while the socket was not connected
+    const catchUp = async () => {
+      try {
+        const { messages: latest } = await getConversationThread(conversationId);
+        const known = new Set(messagesRef.current.map((m) => m.id));
+        const missed = latest.some((m) => !known.has(m.id) && m.sender_name !== currentUserName);
+        if (hasGap(messagesRef.current, latest)) setHasMore(true);
+        setMessages((prev) => mergeLatest(prev, latest));
+        if (missed) markSeen();
+      } catch {
+        // Non-critical — the next reconnect tries again
+      }
+    };
+
     const socket = createDirectMessageSocket(conversationId, {
-      onOpen:  () => setWsStatus('open'),
-      onClose: () => setWsStatus('closed'),
-      onError: () => setWsStatus('error'),
-      onMessage: (msg) => {
-        // Skip if already in state (REST confirm broadcast dedup)
-        if (messageIdsRef.current.has(msg.id)) return;
-        messageIdsRef.current.add(msg.id);
-        setMessages((prev) => [...prev, {
-          id: msg.id,
-          sender_id: msg.sender_id,
-          sender_name: msg.sender_name,
-          body: msg.body,
-          attachments: msg.attachments,
-          sent_at: msg.sent_at,
-          status: 'sent',
-        }]);
+      onStatus: (status) => {
+        setWsStatus(status);
+        if (status === 'open') catchUp();
+      },
+      onMessage: ({ client_id, ...msg }) => {
+        setMessages((prev) => confirmMessage<ThreadMessage>(prev, msg, client_id));
+        if (msg.sender_name !== currentUserName) markSeen();
       },
     });
-    socketRef.current = socket;
-    return () => {
-      socket.close();
-      socketRef.current = null;
-    };
-  }, [conversationId, loading]);
 
-  // Keep dedup set in sync with messages state
-  useEffect(() => {
-    messageIdsRef.current = new Set(messages.map((m) => m.id));
-  }, [messages]);
+    const handleVisibility = () => { if (!document.hidden && unseenRef.current) markSeen(); };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      socket.close();
+    };
+  }, [conversationId, loading, currentUserName, markRead]);
 
   // Scroll to bottom on initial load and on new messages
   useEffect(() => {
@@ -151,6 +171,7 @@ export default function ConversationPage({ conversationId }: Props) {
   }, [loading, messages.length]);
 
   async function loadOlderMessages() {
+    const oldestMessageId = messages.find((m) => m.status === 'sent')?.id;
     if (!oldestMessageId || loadingOlder) return;
     setLoadingOlder(true);
     try {
@@ -158,7 +179,6 @@ export default function ConversationPage({ conversationId }: Props) {
       const data = await getConversationThread(conversationId, oldestMessageId);
       setMessages((prev) => [...data.messages, ...prev]);
       setHasMore(data.messages.length === 30);
-      setOldestMessageId(data.messages[0]?.id);
       requestAnimationFrame(() => {
         if (threadRef.current) {
           threadRef.current.scrollTop = threadRef.current.scrollHeight - prevScrollHeight;
@@ -176,7 +196,7 @@ export default function ConversationPage({ conversationId }: Props) {
     if (!input.trim() && attachments.length === 0) return;
     setSendError(null);
 
-    const tempId = `temp-${Date.now()}`;
+    const tempId = createTempId();
     const optimistic: ThreadMessage = {
       id: tempId,
       sender_id: currentUserId ?? '',
@@ -194,40 +214,19 @@ export default function ConversationPage({ conversationId }: Props) {
     setAttachments([]);
     setSending(true);
 
-    // Text-only + WS open → send over WS (faster, no round-trip)
-    // Files always go via REST (WS cannot carry binary payloads)
-    const useWs = sentFiles.length === 0 && socketRef.current?.getStatus() === 'open';
-
-    if (useWs) {
-      try {
-        socketRef.current!.send(sentBody);
-        // The server will broadcast back confirming; WS onMessage replaces temp with confirmed.
-        // Mark optimistic as sent immediately for UX — WS onMessage dedup will handle the rest.
-        setMessages((prev) => prev.map((m) => m.id === tempId ? { ...m, status: 'sent' } : m));
-      } catch {
-        setMessages((prev) => prev.map((m) => m.id === tempId ? { ...m, status: 'error' } : m));
-        setSendError('Failed to send. Check your connection.');
-      } finally {
-        setSending(false);
-      }
-    } else {
-      // REST path — used for files, or when WS is not open
-      try {
-        const result = await sendMessage({
-          conversation_id: conversationId,
-          body: sentBody || undefined,
-          attachments: sentFiles.length ? sentFiles : undefined,
-        });
-        const confirmed: ThreadMessage = { ...result.message, status: 'sent' };
-        // Pre-register the confirmed id so the WS broadcast doesn't duplicate it
-        messageIdsRef.current.add(confirmed.id);
-        setMessages((prev) => prev.map((m) => m.id === tempId ? confirmed : m));
-      } catch (err) {
-        setMessages((prev) => prev.map((m) => m.id === tempId ? { ...m, status: 'error' } : m));
-        setSendError(err instanceof ApiError ? err.message : 'Failed to send message.');
-      } finally {
-        setSending(false);
-      }
+    try {
+      const result = await sendMessage({
+        conversation_id: conversationId,
+        client_id: tempId,
+        body: sentBody || undefined,
+        attachments: sentFiles.length ? sentFiles : undefined,
+      });
+      setMessages((prev) => confirmMessage<ThreadMessage>(prev, result.message, tempId));
+    } catch (err) {
+      setMessages((prev) => prev.map((m) => m.id === tempId ? { ...m, status: 'error' } : m));
+      setSendError(err instanceof ApiError ? err.message : 'Failed to send message.');
+    } finally {
+      setSending(false);
     }
   }
 

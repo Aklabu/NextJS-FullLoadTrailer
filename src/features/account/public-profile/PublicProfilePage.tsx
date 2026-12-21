@@ -149,7 +149,7 @@ export default function PublicProfilePage() {
         {/* Action buttons */}
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
-            href={`/messages/new?recipient=${companyId}`}
+            href={`/messages/new?recipient_id=${companyId}&recipient_name=${encodeURIComponent(profile.company_name)}&recipient_role=${profile.role}`}
             className="flex items-center gap-2 rounded-xl border border-[#e0d5c8] bg-white px-5 py-2.5 text-sm font-semibold text-neutral-700 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">

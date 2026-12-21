@@ -6,6 +6,7 @@ import { ROLE_COLORS, ROLE_LABELS } from './groupTypes';
 import { getCommunityHistory, sendCommunityMessage } from './api/groupMessagingAPI';
 import type { CommunityMessage, CommunityAttachment } from './api/groupMessagingAPI';
 import { createCommunitySocket } from './api/wsMessagingAPI';
+import { confirmMessage, createTempId, hasGap, mergeLatest } from './messageList';
 import type { WsStatus } from './api/wsMessagingAPI';
 import { getMe } from '@/features/auth/api/authApi';
 import { ApiError } from '@/lib/api/client';
@@ -13,8 +14,7 @@ import { ApiError } from '@/lib/api/client';
 const WS_STATUS_STYLES: Record<WsStatus, { color: string; label: string }> = {
   connecting: { color: '#f59e0b', label: 'Connecting…' },
   open:       { color: '#22c55e', label: 'Live' },
-  closed:     { color: '#9ca3af', label: 'Disconnected' },
-  error:      { color: '#ef4444', label: 'Connection error' },
+  reconnecting: { color: '#ef4444', label: 'Reconnecting…' },
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -101,7 +101,7 @@ function AttachmentView({ att, isMe }: { att: CommunityAttachment; isMe: boolean
   if (att.type === 'image') {
     return (
       <a key={att.id} href={att.url} target="_blank" rel="noopener noreferrer" className="block">
-        <Image src={att.url} alt={att.name} width={220} height={148} className="rounded-lg object-cover" style={{ maxWidth: 220 }} />
+        <Image src={att.url} alt={att.name} width={220} height={148} unoptimized className="rounded-lg object-cover" style={{ maxWidth: 220 }} />
         <span className={`mt-1 block text-[10px] ${isMe ? 'text-white/70' : 'text-neutral-400'}`}>{att.name}</span>
       </a>
     );
@@ -186,7 +186,6 @@ export default function GroupConversationPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
-  const [oldestId, setOldestId] = useState<string | null>(null);
   const [loadingOlder, setLoadingOlder] = useState(false);
 
   // Current user's company name — used for isMe check (same approach as ConversationPage)
@@ -201,8 +200,8 @@ export default function GroupConversationPage() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
-  const socketRef = useRef<ReturnType<typeof createCommunitySocket> | null>(null);
-  const messageIdsRef = useRef<Set<string>>(new Set());
+  // Latest messages for the socket callbacks, which outlive a render
+  const messagesRef = useRef<CommunityMessage[]>([]);
 
   // Load history + current user in parallel on mount
   const loadHistory = useCallback(async () => {
@@ -215,7 +214,6 @@ export default function GroupConversationPage() {
       ]);
       setMessages(data.messages);
       setHasMore(data.has_more);
-      setOldestId(data.oldest_id);
       setCurrentUserName(me.data.name);
     } catch (err) {
       setLoadError(err instanceof ApiError ? err.message : 'Failed to load community chat.');
@@ -226,40 +224,34 @@ export default function GroupConversationPage() {
 
   useEffect(() => { loadHistory(); }, [loadHistory]);
 
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
+
   // Open WS once REST history is loaded
   useEffect(() => {
     if (loading) return;
-    setWsStatus('connecting');
+
+    // Fetch anything sent while the socket was not connected
+    const catchUp = async () => {
+      try {
+        const { messages: latest } = await getCommunityHistory();
+        if (hasGap(messagesRef.current, latest)) setHasMore(true);
+        setMessages((prev) => mergeLatest(prev, latest));
+      } catch {
+        // Non-critical — the next reconnect tries again
+      }
+    };
+
     const socket = createCommunitySocket({
-      onOpen:  () => setWsStatus('open'),
-      onClose: () => setWsStatus('closed'),
-      onError: () => setWsStatus('error'),
-      onMessage: (msg) => {
-        if (messageIdsRef.current.has(msg.id)) return;
-        messageIdsRef.current.add(msg.id);
-        setMessages((prev) => [...prev, {
-          id: msg.id,
-          sender_id: msg.sender_id,
-          sender_name: msg.sender_name,
-          sender_role: msg.sender_role,
-          body: msg.body,
-          attachments: msg.attachments,
-          sent_at: msg.sent_at,
-          status: 'sent',
-        }]);
+      onStatus: (status) => {
+        setWsStatus(status);
+        if (status === 'open') catchUp();
+      },
+      onMessage: ({ client_id, ...msg }) => {
+        setMessages((prev) => confirmMessage<CommunityMessage>(prev, msg, client_id));
       },
     });
-    socketRef.current = socket;
-    return () => {
-      socket.close();
-      socketRef.current = null;
-    };
+    return () => socket.close();
   }, [loading]);
-
-  // Keep dedup set in sync
-  useEffect(() => {
-    messageIdsRef.current = new Set(messages.map((m) => m.id));
-  }, [messages]);
 
   // Scroll to bottom on initial load
   useEffect(() => {
@@ -282,6 +274,7 @@ export default function GroupConversationPage() {
   }, [input]);
 
   async function loadOlderMessages() {
+    const oldestId = messages.find((m) => m.status === 'sent')?.id;
     if (!oldestId || loadingOlder) return;
     setLoadingOlder(true);
     try {
@@ -289,7 +282,6 @@ export default function GroupConversationPage() {
       const data = await getCommunityHistory({ beforeMessageId: oldestId });
       setMessages((prev) => [...data.messages, ...prev]);
       setHasMore(data.has_more);
-      setOldestId(data.oldest_id);
       requestAnimationFrame(() => {
         if (threadRef.current) {
           threadRef.current.scrollTop = threadRef.current.scrollHeight - prevScrollHeight;
@@ -316,7 +308,7 @@ export default function GroupConversationPage() {
     e.preventDefault();
     if (!input.trim() && stagedFiles.length === 0) return;
 
-    const tempId = `temp-${Date.now()}`;
+    const tempId = createTempId();
     const optimistic: CommunityMessage = {
       id: tempId,
       sender_id: 'me',
@@ -341,34 +333,17 @@ export default function GroupConversationPage() {
     setStagedFiles([]);
     setSending(true);
 
-    // Text-only + WS open → send over WS (no round-trip)
-    // Files always use REST — WS cannot carry binary payloads
-    const useWs = sentFiles.length === 0 && socketRef.current?.getStatus() === 'open';
-
-    if (useWs) {
-      try {
-        socketRef.current!.send(sentBody);
-        // Server broadcasts back; WS onMessage will dedup. Mark optimistic sent for UX.
-        setMessages((prev) => prev.map((m) => m.id === tempId ? { ...m, status: 'sent' as const } : m));
-      } catch {
-        setMessages((prev) => prev.map((m) => m.id === tempId ? { ...m, status: 'error' as const } : m));
-      } finally {
-        setSending(false);
-      }
-    } else {
-      try {
-        const confirmed = await sendCommunityMessage({
-          body: sentBody || undefined,
-          attachments: sentFiles.length ? sentFiles : undefined,
-        });
-        // Pre-register confirmed id before WS broadcast arrives
-        messageIdsRef.current.add(confirmed.id);
-        setMessages((prev) => prev.map((m) => m.id === tempId ? confirmed : m));
-      } catch {
-        setMessages((prev) => prev.map((m) => m.id === tempId ? { ...m, status: 'error' as const } : m));
-      } finally {
-        setSending(false);
-      }
+    try {
+      const confirmed = await sendCommunityMessage({
+        client_id: tempId,
+        body: sentBody || undefined,
+        attachments: sentFiles.length ? sentFiles : undefined,
+      });
+      setMessages((prev) => confirmMessage<CommunityMessage>(prev, confirmed, tempId));
+    } catch {
+      setMessages((prev) => prev.map((m) => m.id === tempId ? { ...m, status: 'error' as const } : m));
+    } finally {
+      setSending(false);
     }
   }
 

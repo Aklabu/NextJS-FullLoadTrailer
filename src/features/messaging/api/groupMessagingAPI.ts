@@ -83,8 +83,11 @@ interface SendCommunityMessageApiResponse {
 export async function sendCommunityMessage(opts: {
   body?: string;
   attachments?: File[];
+  // Echoed in the live broadcast so the sender can match its pending copy
+  client_id?: string;
 }): Promise<SentCommunityMessage> {
   const form = new FormData();
+  if (opts.client_id) form.append('client_id', opts.client_id);
   if (opts.body) form.append('body', opts.body);
   if (opts.attachments?.length) {
     for (const file of opts.attachments) {

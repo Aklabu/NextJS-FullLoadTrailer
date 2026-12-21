@@ -114,12 +114,16 @@ Copy `.env.example` to `.env.local` and fill in the values.
 
 **`NEXT_PUBLIC_API_BASE_URL`** — Django REST Framework base URL, no trailing slash.
 
+**`NEXT_PUBLIC_WS_BASE_URL`** — WebSocket base URL for live chat, no trailing slash. Use `wss://` in production.
+
 ```bash
 # Local development
 NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
+NEXT_PUBLIC_WS_BASE_URL=ws://127.0.0.1:8000
 
 # Production
-NEXT_PUBLIC_API_BASE_URL=https://api.fulltrailerload.com
+NEXT_PUBLIC_API_BASE_URL=https://fulltrailerload.com
+NEXT_PUBLIC_WS_BASE_URL=wss://fulltrailerload.com
 ```
 
 ---
@@ -194,7 +198,7 @@ npm install -g vercel
 vercel
 ```
 
-Set `NEXT_PUBLIC_API_BASE_URL` to your production API URL in the Vercel dashboard under **Project → Settings → Environment Variables**.
+Set `NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_WS_BASE_URL` to your production API URLs in the Vercel dashboard under **Project → Settings → Environment Variables**.
 
 ### Self-hosted
 
