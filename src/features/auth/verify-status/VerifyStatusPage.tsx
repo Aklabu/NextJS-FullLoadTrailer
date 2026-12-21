@@ -215,19 +215,7 @@ export default function VerifyStatusPage() {
       }}
     >
       {/* Top bar */}
-      <div className="mx-auto flex max-w-[1100px] items-center justify-between px-6 py-5">
-        <Link href="/" className="flex items-center gap-2" aria-label="FullTrailerLoad home">
-          <span
-            className="flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold"
-            style={{ background: '#ff3d03', color: '#1A1953' }}
-            aria-hidden="true"
-          >
-            FL
-          </span>
-          <span className="text-base font-semibold tracking-tight text-neutral-900">
-            FullTrailer<span style={{ color: '#fc3f07' }}>Load</span>
-          </span>
-        </Link>
+      <div className="mx-auto flex max-w-[1100px] items-center justify-end px-6 py-5">
         <Link
           href="/contact"
           className="text-sm font-medium text-neutral-500 hover:text-neutral-700"

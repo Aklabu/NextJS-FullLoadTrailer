@@ -13,20 +13,6 @@ export default function NotFound() {
           'radial-gradient(circle at 20% 10%, #fbe3c4, transparent 50%), radial-gradient(circle at 85% 20%, #f6d9d3, transparent 50%), #fdf6ee',
       }}
     >
-      {/* Logo */}
-      <Link href="/" className="mb-10 flex items-center gap-2" aria-label="FullTrailerLoad home">
-        <span
-          className="flex h-8 w-8 items-center justify-center rounded-md text-sm font-bold"
-          style={{ background: '#ff3d03', color: '#1A1953' }}
-          aria-hidden="true"
-        >
-          FL
-        </span>
-        <span className="text-lg font-semibold tracking-tight text-neutral-900">
-          FullTrailer<span style={{ color: '#fc3f07' }}>Load</span>
-        </span>
-      </Link>
-
       {/* 404 graphic */}
       <div
         className="mb-6 flex h-24 w-24 items-center justify-center rounded-2xl text-4xl"

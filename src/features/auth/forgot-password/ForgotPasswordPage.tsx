@@ -267,19 +267,7 @@ export default function ForgotPasswordPage() {
       style={{ background: 'radial-gradient(circle at 20% 10%, #fbe3c4, transparent 50%), radial-gradient(circle at 85% 15%, #f6d9d3, transparent 50%), #fdf6ee' }}
     >
       {/* Top bar */}
-      <div className="mx-auto flex w-full max-w-[1100px] items-center justify-between px-6 py-5">
-        <Link href="/" className="flex items-center gap-2" aria-label="FullTrailerLoad home">
-          <span
-            className="flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold"
-            style={{ background: '#ff3d03', color: '#1A1953' }}
-            aria-hidden="true"
-          >
-            FL
-          </span>
-          <span className="text-base font-semibold tracking-tight text-neutral-900">
-            FullTrailer<span style={{ color: '#fc3f07' }}>Load</span>
-          </span>
-        </Link>
+      <div className="mx-auto flex w-full max-w-[1100px] items-center justify-end px-6 py-5">
         <span className="text-sm text-neutral-500">
           Remember your password?{' '}
           <Link href="/auth/login" className="font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">

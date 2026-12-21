@@ -158,11 +158,7 @@ export default function LoginPage() {
       className="hidden lg:flex lg:w-[42%] flex-col justify-between px-12 py-10"
       style={{ background: 'radial-gradient(ellipse 70% 60% at 80% 50%, rgba(180,80,10,0.5) 0%, transparent 70%), #2b1508' }}
     >
-      <Link href="/" className="flex items-center gap-2" aria-label="FullTrailerLoad home">
-        <span className="flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold" style={{ background: '#ff3d03', color: '#1A1953' }} aria-hidden="true">FL</span>
-        <span className="text-base font-semibold tracking-tight text-white">FullTrailer<span style={{ color: '#ff3d03' }}>Load</span></span>
-      </Link>
-      <div>
+      <div className="my-auto">
         <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[1.5px] text-white/75">
           <span className="h-1.5 w-1.5 rounded-full bg-[#fc3f07]" />HOUSEHOLD MOVING PLATFORM
         </span>
@@ -186,12 +182,8 @@ export default function LoginPage() {
       <div className="flex min-h-screen">
         {BrandPanel}
         <div className="flex flex-1 flex-col" style={{ background: rightPanelBg }}>
-          {/* Mobile logo */}
-          <div className="flex items-center justify-between px-6 py-5 lg:hidden">
-            <Link href="/" className="flex items-center gap-2" aria-label="FullTrailerLoad home">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold" style={{ background: '#ff3d03', color: '#1A1953' }} aria-hidden="true">FL</span>
-              <span className="text-base font-semibold tracking-tight text-neutral-900">FullTrailer<span style={{ color: '#fc3f07' }}>Load</span></span>
-            </Link>
+          {/* Mobile top bar */}
+          <div className="flex items-center justify-end px-6 py-5 lg:hidden">
             <span className="text-sm text-neutral-500">No account?{' '}
               <Link href="/auth/signup" className="font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">Sign up</Link>
             </span>
