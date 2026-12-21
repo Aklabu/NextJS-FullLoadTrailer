@@ -23,13 +23,13 @@ function normalizeStatus(raw: string): string {
 }
 
 export interface TrackingResponse {
-  status: 'success';
+  success: true;
   message: string;
   data: TrackingData;
 }
 
 export interface TrackingErrorResponse {
-  status: 'error';
+  success: false;
   message: string;
   data: null;
 }
@@ -67,13 +67,13 @@ export async function searchTracking(jobId: string): Promise<TrackingData> {
   }
 
   const data: TrackingResponse | TrackingErrorResponse = await res.json().catch(() => ({
-    status: 'error' as const,
+    success: false as const,
     message: 'Unexpected response from server.',
     data: null,
   }));
 
-  if (res.ok && data.status === 'success') {
-    const raw = (data as TrackingResponse).data;
+  if (res.ok && data.success) {
+    const raw = data.data;
     return {
       ...raw,
       status: normalizeStatus(raw.status),

@@ -117,12 +117,12 @@ export async function markAllRead(category?: NotificationCategory): Promise<Mark
   return res.data;
 }
 
-// ─── DELETE /api/notifications/:id/ ──────────────────────────────────────────
+// ─── DELETE /api/notifications/:id/delete/ ───────────────────────────────────
 
 // Delete a single notification.
 // Returns 200 with success message (not 204).
 export async function deleteNotification(id: string): Promise<void> {
-  await apiFetch<DeleteNotificationResponse>(`/api/notifications/${id}/`, { method: 'DELETE' });
+  await apiFetch<DeleteNotificationResponse>(`/api/notifications/${id}/delete/`, { method: 'DELETE' });
 }
 
 // ─── GET /api/notifications/preferences/ ─────────────────────────────────────

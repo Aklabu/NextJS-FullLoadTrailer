@@ -12,11 +12,9 @@ export default function NotificationBell() {
   const panelRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  // Refresh counts when panel opens
+  // Refresh on mount (covers fresh logins) and whenever the panel is toggled
   useEffect(() => {
-    if (isOpen) {
-      refreshUnreadCounts();
-    }
+    refreshUnreadCounts();
   }, [isOpen, refreshUnreadCounts]);
 
   // Close panel when clicking outside

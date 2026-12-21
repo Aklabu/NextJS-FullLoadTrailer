@@ -1,35 +1,33 @@
 'use client';
 
-import { useState } from 'react';
-
-interface NotificationPref {
-  key: string;
-  label: string;
-  description: string;
-  email: boolean;
-  inApp: boolean;
-}
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  getNotificationPreferences,
+  updateNotificationPreferences,
+} from '@/features/notifications/api/notificationsApi';
+import type { NotificationPreferences, NotificationType } from '@/features/notifications/types';
+import { ApiError } from '@/lib/api/client';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
-const INITIAL_PREFS: NotificationPref[] = [
-  { key: 'new_bid', label: 'New bid received', description: 'When a carrier places a bid on your load.', email: true, inApp: true },
-  { key: 'counteroffer', label: 'Counteroffer', description: 'When a shipper or carrier sends a counter on your bid.', email: true, inApp: true },
-  { key: 'bid_accepted', label: 'Bid accepted', description: 'When your bid or counteroffer is accepted.', email: true, inApp: true },
-  { key: 'bid_rejected', label: 'Bid rejected', description: 'When your bid or counteroffer is declined.', email: false, inApp: true },
-  { key: 'booking_confirmed', label: 'Booking confirmed', description: 'When a load is booked and a Job ID is generated.', email: true, inApp: true },
-  { key: 'new_message', label: 'New message', description: 'When you receive an in-platform message on a job.', email: true, inApp: true },
-  { key: 'verification_update', label: 'Verification update', description: 'Changes to your verification status (approved, rejected, needs info).', email: true, inApp: true },
-  { key: 'new_capacity_post', label: 'New capacity post', description: 'When a carrier posts capacity on a route you watch.', email: false, inApp: false },
-  { key: 'load_expiring', label: 'Load expiring soon', description: 'A reminder before your posted load expires.', email: true, inApp: false },
-  { key: 'platform_updates', label: 'Platform updates', description: 'News about new features and policy changes.', email: false, inApp: true },
-];
-
-const GROUPS = [
-  { label: 'Marketplace activity', keys: ['new_bid', 'counteroffer', 'bid_accepted', 'bid_rejected', 'booking_confirmed'] },
-  { label: 'Messages & communication', keys: ['new_message'] },
-  { label: 'Account & verification', keys: ['verification_update', 'load_expiring'] },
-  { label: 'Discovery', keys: ['new_capacity_post', 'platform_updates'] },
+// Only types the backend can send are listed here
+const GROUPS: { label: string; items: { key: NotificationType; label: string; description: string }[] }[] = [
+  {
+    label: 'Marketplace activity',
+    items: [
+      { key: 'bid_placed', label: 'New bid received', description: 'When a carrier places a bid on your load.' },
+      { key: 'bid_countered', label: 'Counteroffer', description: 'When a shipper or broker counters your bid.' },
+      { key: 'counter_accepted', label: 'Counteroffer accepted', description: 'When a carrier accepts your counteroffer.' },
+    ],
+  },
+  {
+    label: 'Messages & reviews',
+    items: [
+      { key: 'new_message', label: 'New message', description: 'When you receive a direct message.' },
+      { key: 'review_received', label: 'New review', description: 'When another company reviews you after a job.' },
+    ],
+  },
 ];
 
 function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -53,45 +51,50 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
 }
 
 export default function NotificationsPage() {
-  const [prefs, setPrefs] = useState<NotificationPref[]>(INITIAL_PREFS);
+  const router = useRouter();
+  const [prefs, setPrefs] = useState<NotificationPreferences | null>(null);
+  const [loadError, setLoadError] = useState('');
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [saveError, setSaveError] = useState('');
 
-  function updatePref(key: string, channel: 'email' | 'inApp', value: boolean) {
-    setPrefs((prev) => prev.map((p) => p.key === key ? { ...p, [channel]: value } : p));
-    if (saveState === 'saved' || saveState === 'error') setSaveState('idle');
-  }
+  useEffect(() => {
+    async function load() {
+      try {
+        setPrefs(await getNotificationPreferences());
+      } catch (err) {
+        if (err instanceof ApiError) {
+          if (err.status === 401) { router.push('/auth/login'); return; }
+          setLoadError(err.message || 'Failed to load preferences.');
+        } else {
+          setLoadError('Unable to connect. Check your internet and try again.');
+        }
+      }
+    }
+    load();
+  }, [router]);
 
-  function toggleAllForChannel(channel: 'email' | 'inApp', value: boolean) {
-    setPrefs((prev) => prev.map((p) => ({ ...p, [channel]: value })));
+  function updatePref(key: NotificationType, value: boolean) {
+    setPrefs((prev) => prev && { ...prev, [key]: value });
+    if (saveState === 'saved' || saveState === 'error') setSaveState('idle');
   }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    if (!prefs) return;
     setSaveState('saving');
     setSaveError('');
     try {
-      const payload = prefs.reduce<Record<string, { email: boolean; in_app: boolean }>>((acc, p) => {
-        acc[p.key] = { email: p.email, in_app: p.inApp };
-        return acc;
-      }, {});
-
-      const res = await fetch('/api/accounts/me/notification-preferences/', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      if (res.ok) {
-        setSaveState('saved');
-        setTimeout(() => setSaveState('idle'), 3000);
-      } else {
-        setSaveState('error');
-        setSaveError('Save failed. Please try again.');
-      }
-    } catch {
+      setPrefs(await updateNotificationPreferences(prefs));
+      setSaveState('saved');
+      setTimeout(() => setSaveState('idle'), 3000);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) { router.push('/auth/login'); return; }
       setSaveState('error');
-      setSaveError('Unable to connect. Check your internet and try again.');
+      setSaveError(
+        err instanceof ApiError
+          ? err.message || 'Save failed. Please try again.'
+          : 'Unable to connect. Check your internet and try again.'
+      );
     }
   }
 
@@ -109,70 +112,39 @@ export default function NotificationsPage() {
           >
             Notification Preferences
           </h1>
-          <p className="mt-1 text-sm text-neutral-500">Choose how you want to be notified about activity on your account.</p>
+          <p className="mt-1 text-sm text-neutral-500">Choose which in-app notifications you receive.</p>
         </div>
       </div>
 
-      <form onSubmit={handleSave} noValidate>
+      {loadError && <p className="text-sm text-red-600" role="alert">{loadError}</p>}
+      {!prefs && !loadError && <p className="text-sm text-neutral-400">Loading preferences…</p>}
 
-        {/* Column headers */}
-        <div className="mb-3 flex items-center justify-end gap-8 px-2 pr-4">
-          <div className="flex flex-col items-center gap-1">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-            <span className="text-[10px] font-semibold uppercase tracking-[1px] text-neutral-400">Email</span>
-            <button type="button" onClick={() => toggleAllForChannel('email', !prefs.every((p) => p.email))}
-              className="text-[9px] text-[#fc3f07] underline underline-offset-1 hover:text-[#d93506]">
-              {prefs.every((p) => p.email) ? 'None' : 'All'}
-            </button>
-          </div>
-          <div className="flex flex-col items-center gap-1">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
-            <span className="text-[10px] font-semibold uppercase tracking-[1px] text-neutral-400">In-app</span>
-            <button type="button" onClick={() => toggleAllForChannel('inApp', !prefs.every((p) => p.inApp))}
-              className="text-[9px] text-[#fc3f07] underline underline-offset-1 hover:text-[#d93506]">
-              {prefs.every((p) => p.inApp) ? 'None' : 'All'}
-            </button>
-          </div>
-        </div>
+      {prefs && <form onSubmit={handleSave} noValidate>
 
         {/* Groups */}
         <div className="space-y-4">
-          {GROUPS.map((group) => {
-            const groupPrefs = prefs.filter((p) => group.keys.includes(p.key));
-            return (
-              <div key={group.label} className="rounded-2xl border border-[#e8e0d6] bg-white shadow-sm overflow-hidden">
-                <div className="border-b border-[#f0ece6] bg-[#fafaf8] px-5 py-2.5">
-                  <p className="text-xs font-semibold uppercase tracking-[1px] text-neutral-400">{group.label}</p>
-                </div>
-                <div className="divide-y divide-[#f5f2ee]">
-                  {groupPrefs.map((pref) => (
-                    <div key={pref.key} className="flex items-center gap-4 px-5 py-4">
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-neutral-800">{pref.label}</p>
-                        <p className="text-xs leading-relaxed text-neutral-400">{pref.description}</p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-8">
-                        <Toggle
-                          checked={pref.email}
-                          onChange={(v) => updatePref(pref.key, 'email', v)}
-                          label={`Email for ${pref.label}`}
-                        />
-                        <Toggle
-                          checked={pref.inApp}
-                          onChange={(v) => updatePref(pref.key, 'inApp', v)}
-                          label={`In-app for ${pref.label}`}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+          {GROUPS.map((group) => (
+            <div key={group.label} className="rounded-2xl border border-[#e8e0d6] bg-white shadow-sm overflow-hidden">
+              <div className="border-b border-[#f0ece6] bg-[#fafaf8] px-5 py-2.5">
+                <p className="text-xs font-semibold uppercase tracking-[1px] text-neutral-400">{group.label}</p>
               </div>
-            );
-          })}
+              <div className="divide-y divide-[#f5f2ee]">
+                {group.items.map((item) => (
+                  <div key={item.key} className="flex items-center gap-4 px-5 py-4">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-neutral-800">{item.label}</p>
+                      <p className="text-xs leading-relaxed text-neutral-400">{item.description}</p>
+                    </div>
+                    <Toggle
+                      checked={prefs[item.key]}
+                      onChange={(v) => updatePref(item.key, v)}
+                      label={`In-app notifications for ${item.label}`}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Error */}
@@ -207,7 +179,7 @@ export default function NotificationsPage() {
             </span>
           )}
         </div>
-      </form>
+      </form>}
     </div>
   );
 }

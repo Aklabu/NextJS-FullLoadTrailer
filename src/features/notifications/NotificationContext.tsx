@@ -1,6 +1,7 @@
 'use client';
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
+import { getAccessToken, getRefreshToken } from '@/lib/api/tokens';
 import { getUnreadCount } from './api/notificationsApi';
 import type { UnreadCounts } from './types';
 
@@ -20,7 +21,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     reviews: 0,
   });
 
-  const refreshUnreadCounts = async () => {
+  // Stable identity — consumers use this in effect dependencies
+  const refreshUnreadCounts = useCallback(async () => {
+    // Logged out — nothing to fetch
+    if (!getAccessToken() && !getRefreshToken()) return;
     try {
       const counts = await getUnreadCount();
       setUnreadCounts(counts);
@@ -28,17 +32,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       // Silently fail - user might not be logged in
       console.debug('Failed to fetch unread counts:', err);
     }
-  };
+  }, []);
 
   // Adaptive polling: poll more frequently when tab is active, less when inactive
   useEffect(() => {
-    const hasToken = typeof window !== 'undefined' && localStorage.getItem('accessToken');
-    
-    if (!hasToken) return;
-
-    // Fetch immediately on mount
-    refreshUnreadCounts();
-    
     let interval: NodeJS.Timeout;
     let isTabVisible = !document.hidden;
 
@@ -68,7 +65,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, []);
+  }, [refreshUnreadCounts]);
 
   return (
     <NotificationContext.Provider value={{ unreadCounts, setUnreadCounts, refreshUnreadCounts }}>
