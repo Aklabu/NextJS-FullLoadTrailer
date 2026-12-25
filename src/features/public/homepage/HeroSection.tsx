@@ -41,7 +41,7 @@ function ArrowCircle({ dark }: { dark?: boolean }) {
 
 export default function HeroSection() {
   return (
-    <section className="relative mx-auto w-full max-w-[1100px] overflow-hidden rounded-[20px] sm:rounded-none md:rounded-[20px]" style={{ minHeight: 'calc(100vh - 120px)' }}>
+    <section className="relative w-full overflow-hidden rounded-[20px] sm:rounded-none md:rounded-[20px]" style={{ minHeight: 'calc(100vh - 120px)' }}>
 
       {/* Background image */}
       <Image

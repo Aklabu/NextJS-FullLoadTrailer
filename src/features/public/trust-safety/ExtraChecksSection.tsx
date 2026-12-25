@@ -30,8 +30,8 @@ const checks = [
 
 export default function ExtraChecksSection() {
   return (
-    <section style={{ background: '#fdf6ee', padding: '64px 24px' }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+    <section style={{ background: '#fdf6ee', padding: '64px 0' }}>
+      <div className="site-container" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
         {/* Header */}
         <h2
           style={{

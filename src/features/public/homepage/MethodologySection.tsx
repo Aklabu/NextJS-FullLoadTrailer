@@ -71,8 +71,8 @@ function IconComplete() {
 
 export default function MethodologySection() {
   return (
-    <section className="border-b border-[#e8e0d6] px-6 py-16">
-      <div className="mx-auto max-w-[1100px]">
+    <section className="border-b border-[#e8e0d6] py-16">
+      <div className="site-container">
         <div className="mb-12 text-center">
           <span className="mb-3 inline-block rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#fc3f07]">
             Simple Process

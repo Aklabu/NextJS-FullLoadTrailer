@@ -41,8 +41,8 @@ const roles = [
 
 export default function WhoCanUseSection() {
   return (
-    <section style={{ background: '#fdf6ee', padding: '72px 24px' }} className="ftl-roles-section">
-      <div style={{ maxWidth: 1100, margin: '0 auto', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+    <section style={{ background: '#fdf6ee', padding: '72px 0' }} className="ftl-roles-section">
+      <div className="site-container" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
         {/* Section header */}
         <div style={{ textAlign: 'center', marginBottom: 12 }}>
           <h2 style={{ fontFamily: 'Georgia, serif', fontSize: 32, fontWeight: 700, color: '#1a1a2e', marginBottom: 8 }}>
@@ -131,7 +131,7 @@ export default function WhoCanUseSection() {
       <style>{`
         @media (max-width: 768px) {
           .ftl-assist-roles-grid { grid-template-columns: 1fr !important; }
-          .ftl-roles-section { padding: 48px 16px !important; }
+          .ftl-roles-section { padding: 48px 0 !important; }
         }
       `}</style>
     </section>

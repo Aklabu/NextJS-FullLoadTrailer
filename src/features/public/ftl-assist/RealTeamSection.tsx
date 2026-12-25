@@ -11,7 +11,7 @@ export default function RealTeamSection() {
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
-      <div className="page-container" style={{ paddingTop: 80, paddingBottom: 80 }}>
+      <div className="site-container" style={{ paddingTop: 80, paddingBottom: 80 }}>
         <div className="ftl-team-grid">
           {/* ── LEFT: framed photo with a soft offset accent behind it ── */}
           <div style={{ position: 'relative', maxWidth: 620, width: '100%' }}>

@@ -10,9 +10,9 @@ export default function HeroSection() {
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
-      {/* Same centred 75% column as the rest of the site */}
+      {/* Same centred column as the navbar and footer */}
       <div
-        className="ts-hero-row page-container"
+        className="ts-hero-row site-container"
         style={{
           display: 'flex',
           alignItems: 'center',

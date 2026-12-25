@@ -14,7 +14,7 @@ export default function Footer({ isLoggedIn = false }: FooterProps) {
   
   return (
     <footer className="w-full" style={{ background: '#1B211A', borderTop: '2px solid #ff3d03' }}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
+      <div className="site-container py-10">
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 mb-8">
           <Link href={logoHref} aria-label={logoAriaLabel} className="flex items-center gap-2.5 shrink-0">

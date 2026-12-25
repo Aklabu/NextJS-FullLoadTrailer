@@ -44,7 +44,7 @@ export default function ContactHero() {
       </div>
 
       {/* Content */}
-      <div className="relative mx-auto max-w-7xl px-6 sm:px-10 lg:px-16 py-14 md:py-20">
+      <div className="relative site-container py-14 md:py-20">
 
         {/* Eyebrow pill */}
         <div className="inline-flex items-center gap-2 rounded-full px-3 py-1 mb-5 text-[11px] font-bold uppercase tracking-widest"

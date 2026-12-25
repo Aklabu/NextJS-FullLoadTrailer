@@ -24,9 +24,11 @@ export default function HeroSection() {
         paddingBottom: 8,
       }}
     >
+      {/* Shared site width; the rounded card fills it */}
+      <div className="site-container">
       {/* ── Rounded dark card (same treatment as the homepage hero) ── */}
       <div
-        className="ftl-hero-card page-container"
+        className="ftl-hero-card"
         style={{
           position: 'relative',
           overflow: 'hidden',
@@ -313,6 +315,7 @@ export default function HeroSection() {
           </div>
         </div>
       </div>
+      </div>
 
       <style>{`
         @keyframes ftlPulse {
@@ -349,7 +352,7 @@ export default function HeroSection() {
           .ftl-hero-photo { aspect-ratio: 16 / 10 !important; }
         }
         @media (max-width: 768px) {
-          .ftl-hero-section { padding: 16px 16px 0 !important; }
+          .ftl-hero-section { padding: 16px 0 0 !important; }
           .ftl-hero-card { padding: 0 !important; border-radius: 18px !important; }
           .ftl-hero-content { gap: 20px !important; }
         }

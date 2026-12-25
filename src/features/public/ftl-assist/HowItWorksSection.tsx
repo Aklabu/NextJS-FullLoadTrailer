@@ -27,8 +27,8 @@ const steps = [
 
 export default function HowItWorksSection() {
   return (
-    <section style={{ background: '#fdf6ee', padding: '72px 24px' }} className="ftl-steps-section">
-      <div style={{ maxWidth: 1100, margin: '0 auto', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+    <section style={{ background: '#fdf6ee', padding: '72px 0' }} className="ftl-steps-section">
+      <div className="site-container" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
         {/* Section header */}
         <div style={{ textAlign: 'center', marginBottom: 48 }}>
           <h2 style={{ fontFamily: 'Georgia, serif', fontSize: 32, fontWeight: 700, color: '#1a1a2e', margin: 0 }}>
@@ -95,7 +95,7 @@ export default function HowItWorksSection() {
         @media (max-width: 768px) {
           .ftl-assist-steps-grid { grid-template-columns: 1fr 1fr !important; }
           .ftl-step-arrow { display: none !important; }
-          .ftl-steps-section { padding: 48px 16px !important; }
+          .ftl-steps-section { padding: 48px 0 !important; }
         }
         @media (max-width: 480px) {
           .ftl-assist-steps-grid { grid-template-columns: 1fr !important; }

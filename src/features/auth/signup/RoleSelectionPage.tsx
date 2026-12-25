@@ -91,7 +91,7 @@ export default function RoleSelectionPage() {
   return (
     <div className="min-h-screen" style={{ background: AUTH_BG }}>
       {/* Top bar */}
-      <div className="wide-form-container flex items-center justify-end py-5">
+      <div className="site-container flex items-center justify-end py-5">
         <span className="text-sm text-neutral-500">
           Already have an account?{' '}
           <Link href="/auth/login" className="font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">
@@ -100,7 +100,7 @@ export default function RoleSelectionPage() {
         </span>
       </div>
 
-      <main className="wide-form-container pb-20 pt-6">
+      <main className="site-container pb-20 pt-6">
         {/* Page header */}
         <div className="mb-10 text-center">
           <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#e8c99a] bg-white/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[1.5px] text-[#d93506]">

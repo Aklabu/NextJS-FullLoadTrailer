@@ -39,7 +39,7 @@ export default function ContactPage() {
       </div>
 
       {/* Form + Sidebar */}
-      <section className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 pb-16">
+      <section className="site-container pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8 items-start">
           <ContactForm />
           <GetInTouchSidebar />

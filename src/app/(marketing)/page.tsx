@@ -37,7 +37,7 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#fdf6ee]">
-      <div className="px-6 pt-8">
+      <div className="site-container pt-8">
         <HeroSection />
       </div>
       <StatsBar />

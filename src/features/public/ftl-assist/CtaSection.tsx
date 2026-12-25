@@ -30,13 +30,12 @@ export default function CtaSection() {
 
       {/* Content */}
       <div
-        className="ftl-cta-content"
+        className="ftl-cta-content site-container"
         style={{
           position: 'relative',
           zIndex: 1,
-          width: '100%',
-          maxWidth: 1100,
-          padding: '56px 48px',
+          paddingTop: 56,
+          paddingBottom: 56,
           fontFamily: 'system-ui, -apple-system, sans-serif',
           textAlign: 'left',
         }}
@@ -68,7 +67,7 @@ export default function CtaSection() {
 
       <style>{`
         @media (max-width: 640px) {
-          .ftl-cta-content { padding: 40px 20px !important; }
+          .ftl-cta-content { padding-top: 40px !important; padding-bottom: 40px !important; }
         }
       `}</style>
     </section>

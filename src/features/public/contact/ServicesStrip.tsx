@@ -51,7 +51,7 @@ const services = [
 export default function ServicesStrip() {
   return (
     <div className="w-full border-b" style={{ background: '#fff', borderColor: '#e5e7eb' }}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="site-container">
         <div className="grid grid-cols-5 divide-x divide-[#e5e7eb]">
           {services.map((s) => (
             <div

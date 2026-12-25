@@ -42,7 +42,7 @@ const features = [
 export default function StatsBar() {
   return (
     <div className="border-b border-[#e8e0d6]">
-      <div className="mx-auto max-w-[1100px] px-6">
+      <div className="site-container">
         <div className="grid grid-cols-2 divide-x divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0">
           {features.map((f) => (
             <div key={f.title} className="flex flex-col items-center px-6 py-7 text-center">

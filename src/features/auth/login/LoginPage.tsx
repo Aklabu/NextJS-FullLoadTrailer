@@ -155,7 +155,7 @@ export default function LoginPage() {
   // Left brand panel — shared between both steps
   const BrandPanel = (
     <div
-      className="hidden lg:flex lg:w-[42%] flex-col justify-between px-12 py-10"
+      className="hidden lg:flex lg:w-[calc((100%_-_min(100%,1100px))/2_+_min(100%,1100px)*0.42)] shrink-0 flex-col justify-between py-10 pr-12 pl-[max(1.5rem,calc((100%_-_1100px)/2_+_1.5rem))]"
       style={{ background: 'radial-gradient(ellipse 70% 60% at 80% 50%, rgba(180,80,10,0.5) 0%, transparent 70%), #2b1508' }}
     >
       <div className="my-auto">
@@ -181,7 +181,7 @@ export default function LoginPage() {
     return (
       <div className="flex min-h-screen">
         {BrandPanel}
-        <div className="flex flex-1 flex-col" style={{ background: rightPanelBg }}>
+        <div className="flex flex-1 flex-col lg:pl-12 lg:pr-[max(1.5rem,calc((100%_-_1100px)/2_+_1.5rem))]" style={{ background: rightPanelBg }}>
           {/* Mobile top bar */}
           <div className="flex items-center justify-end px-6 py-5 lg:hidden">
             <span className="text-sm text-neutral-500">No account?{' '}
@@ -290,7 +290,7 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen">
       {BrandPanel}
-      <div className="flex flex-1 flex-col" style={{ background: rightPanelBg }}>
+      <div className="flex flex-1 flex-col lg:pl-12 lg:pr-[max(1.5rem,calc((100%_-_1100px)/2_+_1.5rem))]" style={{ background: rightPanelBg }}>
         <div className="flex flex-1 items-center justify-center px-6 py-12">
           <div className="w-full max-w-[420px]">
             <div className="mb-8">

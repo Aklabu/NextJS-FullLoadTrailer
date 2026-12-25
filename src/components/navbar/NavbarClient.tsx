@@ -255,7 +255,7 @@ export default function NavbarClient({ user, notificationCount }: NavbarClientPr
 
   return (
     <header className="sticky top-0 z-40 w-full" style={{ background: '#1B211A', borderBottom: hideDivider ? 'none' : '2px solid #ff3d03' }}>
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="site-container flex h-14 items-center justify-between">
 
         <Logo isLoggedIn={!!user} />
 

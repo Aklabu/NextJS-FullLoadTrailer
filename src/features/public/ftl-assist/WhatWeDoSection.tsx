@@ -30,8 +30,8 @@ const services = [
 
 export default function WhatWeDoSection() {
   return (
-    <section style={{ background: '#fdf6ee', padding: '72px 24px' }} className="ftl-what-section">
-      <div style={{ maxWidth: 1100, margin: '0 auto', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+    <section style={{ background: '#fdf6ee', padding: '72px 0' }} className="ftl-what-section">
+      <div className="site-container" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
         {/* Section header */}
         <div style={{ textAlign: 'center', marginBottom: 48 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 12 }}>
@@ -113,7 +113,7 @@ export default function WhatWeDoSection() {
         }
         @media (max-width: 640px) {
           .ftl-assist-services-grid { grid-template-columns: 1fr 1fr !important; }
-          .ftl-what-section { padding: 48px 16px !important; }
+          .ftl-what-section { padding: 48px 0 !important; }
         }
         @media (max-width: 400px) {
           .ftl-assist-services-grid { grid-template-columns: 1fr !important; }
