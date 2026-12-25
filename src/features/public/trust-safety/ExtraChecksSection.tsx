@@ -1,7 +1,7 @@
 const checks = [
   {
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1e40af" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fc3f07" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 12l2 2 4-4" /><path d="M7 20v-2a2 2 0 012-2h6a2 2 0 012 2v2" />
       </svg>
     ),
@@ -10,7 +10,7 @@ const checks = [
   },
   {
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1e40af" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fc3f07" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87" /><path d="M16 3.13a4 4 0 010 7.75" />
       </svg>
     ),
@@ -19,7 +19,7 @@ const checks = [
   },
   {
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1e40af" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fc3f07" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="1" y="3" width="15" height="13" rx="1" /><path d="M16 8h4l3 3v5h-7V8z" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" />
       </svg>
     ),
@@ -30,7 +30,7 @@ const checks = [
 
 export default function ExtraChecksSection() {
   return (
-    <section style={{ background: '#eff6ff', padding: '64px 24px' }}>
+    <section style={{ background: '#fdf6ee', borderBottom: '1px solid #e8e0d6', padding: '64px 24px' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
         {/* Header */}
         <h2
@@ -56,6 +56,7 @@ export default function ExtraChecksSection() {
               key={c.title}
               style={{
                 background: '#ffffff',
+                border: '1px solid #e8e0d6',
                 borderRadius: 12,
                 padding: '24px 22px',
                 display: 'flex',
@@ -69,8 +70,8 @@ export default function ExtraChecksSection() {
                   width: 52,
                   height: 52,
                   borderRadius: 10,
-                  background: '#eff6ff',
-                  border: '1.5px solid #bfdbfe',
+                  background: '#fff4ec',
+                  border: '1.5px solid #f0c896',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

@@ -35,55 +35,73 @@ export default function HeroSection() {
           position: 'relative',
         }}
       >
-        {/* ── LEFT: image, 60% wide, bleeds slightly past its own boundary ── */}
+        {/* ── LEFT: photo shown at its own 716×434 proportions (not zoomed to fill the height), centred vertically ── */}
         <div className="ftl-hero-image-col"
           style={{
-            width: 'calc(60% + 120px)',
+            width: 'calc(46% + 160px)',
             flexShrink: 0,
             position: 'relative',
-            marginRight: '-120px',
+            marginRight: '-160px',
             zIndex: 0,
+            display: 'flex',
+            alignItems: 'center',
+            overflow: 'hidden',
           }}
         >
-          <Image
-            src="/images/flt_assist/ftl_assist_1.jpg"
-            alt="FTL Assist dashboard"
-            fill
-            priority
-            style={{ objectFit: 'cover', objectPosition: 'center center' }}
-            sizes="(max-width: 768px) 100vw, 65vw"
-          />
+          <div className="ftl-hero-photo" style={{ position: 'relative', width: '100%', aspectRatio: '716 / 434' }}>
+            <Image
+              src="/images/flt_assist/ftl_assist_1.jpg"
+              alt="FTL Assist dashboard"
+              fill
+              priority
+              style={{ objectFit: 'cover', objectPosition: 'center' }}
+              sizes="(max-width: 768px) 100vw, 60vw"
+            />
 
-          {/* Gradient overlay */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              background: `linear-gradient(
-                to right,
-                transparent 0%,
-                transparent 30%,
-                rgba(7,25,36,0.3)  50%,
-                rgba(7,25,36,0.75) 70%,
-                rgba(7,25,36,0.95) 88%,
-                ${BG} 100%
-              )`,
-            }}
-          />
+            {/* Colour wash — pulls the photo's tones toward the section's navy so it sits in the scene */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'rgba(7,25,36,0.06)',
+                mixBlendMode: 'multiply',
+              }}
+            />
 
-          {/* Bottom fade */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 140,
-              background: `linear-gradient(to top, ${BG} 0%, transparent 100%)`,
-            }}
-          />
+            {/* Long, eased fade into the content side — no visible edge */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background: `linear-gradient(
+                  to right,
+                  rgba(7,25,36,0)    0%,
+                  rgba(7,25,36,0)    55%,
+                  rgba(7,25,36,0.2)  65%,
+                  rgba(7,25,36,0.5)  74%,
+                  rgba(7,25,36,0.78) 83%,
+                  rgba(7,25,36,0.94) 91%,
+                  ${BG} 97%
+                )`,
+              }}
+            />
+
+            {/* Fades on the photo's own top, bottom and left edges so it melts into the dark section */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background: `
+                  linear-gradient(to top, ${BG} 0%, rgba(7,25,36,0.35) 7%, rgba(7,25,36,0) 18%),
+                  linear-gradient(to bottom, ${BG} 0%, rgba(7,25,36,0.3) 6%, rgba(7,25,36,0) 15%),
+                  linear-gradient(to right, ${BG} 0%, rgba(7,25,36,0.25) 5%, rgba(7,25,36,0) 12%)
+                `,
+              }}
+            />
+          </div>
         </div>
 
         {/* ── RIGHT: content ── */}
@@ -94,7 +112,10 @@ export default function HeroSection() {
             flexDirection: 'column',
             justifyContent: 'center',
             gap: 28,
-            padding: '60px 56px 40px 0',
+            padding: '64px 32px 56px 24px',
+            maxWidth: 720,
+            marginLeft: 'auto',
+            marginRight: 'auto',
             position: 'relative',
             zIndex: 1,
           }}
@@ -182,7 +203,7 @@ export default function HeroSection() {
           </div>
 
           {/* Body */}
-          <p style={{ fontSize: 15, color: 'rgba(195,215,222,0.85)', lineHeight: 1.8, margin: 0, maxWidth: 460 }}>
+          <p style={{ fontSize: 15, color: 'rgba(195,215,222,0.85)', lineHeight: 1.8, margin: 0, maxWidth: 600 }}>
             Running a moving company, carrier, or moving brokerage takes time.
             Our team manages your FullTrailerLoad account, posts loads, finds
             qualified partners, coordinates bookings, and keeps everything
@@ -292,6 +313,10 @@ export default function HeroSection() {
             height: 240px;
             flex-shrink: 0;
             position: relative !important;
+          }
+          .ftl-hero-photo {
+            aspect-ratio: auto !important;
+            height: 100%;
           }
           .ftl-hero-content {
             padding: 32px 20px 40px !important;

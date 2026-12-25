@@ -1,7 +1,7 @@
 const steps = [
   {
     icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1e40af" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fc3f07" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
       </svg>
     ),
@@ -10,7 +10,7 @@ const steps = [
   },
   {
     icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1e40af" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fc3f07" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="M9 12l2 2 4-4" />
       </svg>
     ),
@@ -19,7 +19,7 @@ const steps = [
   },
   {
     icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1e40af" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fc3f07" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><polyline points="9 22 9 12 15 12 15 22" />
       </svg>
     ),
@@ -28,7 +28,7 @@ const steps = [
   },
   {
     icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1e40af" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fc3f07" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35M11 8v3M11 14h.01" />
       </svg>
     ),
@@ -37,7 +37,7 @@ const steps = [
   },
   {
     icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1e40af" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fc3f07" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="M9 12l2 2 4-4" />
       </svg>
     ),
@@ -48,7 +48,7 @@ const steps = [
 
 export default function VerificationProcessSection() {
   return (
-    <section style={{ background: '#ffffff', padding: '72px 24px' }}>
+    <section style={{ background: '#fdf6ee', borderBottom: '1px solid #e8e0d6', padding: '72px 24px' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 48 }}>
@@ -70,8 +70,8 @@ export default function VerificationProcessSection() {
             <div
               key={s.title}
               style={{
-                background: '#f8fafc',
-                border: '1px solid #e2e8f0',
+                background: '#ffffff',
+                border: '1px solid #e8e0d6',
                 borderRadius: 12,
                 padding: '28px 18px 24px',
                 display: 'flex',
@@ -84,8 +84,8 @@ export default function VerificationProcessSection() {
                   width: 56,
                   height: 56,
                   borderRadius: '50%',
-                  background: '#eff6ff',
-                  border: '2px solid #bfdbfe',
+                  background: '#fff4ec',
+                  border: '2px solid #f0c896',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

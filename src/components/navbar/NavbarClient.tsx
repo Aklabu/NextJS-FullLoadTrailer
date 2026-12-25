@@ -242,6 +242,9 @@ function MobileMenu({
 
 export default function NavbarClient({ user, notificationCount }: NavbarClientProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+  // The FTL Assist hero runs straight under the navbar, so drop the orange divider there
+  const hideDivider = pathname === '/ftl-assist';
 
   async function handleLogout() {
     const refresh = getRefreshToken();
@@ -251,7 +254,7 @@ export default function NavbarClient({ user, notificationCount }: NavbarClientPr
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full" style={{ background: '#1B211A', borderBottom: '2px solid #ff3d03' }}>
+    <header className="sticky top-0 z-40 w-full" style={{ background: '#1B211A', borderBottom: hideDivider ? 'none' : '2px solid #ff3d03' }}>
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
         <Logo isLoggedIn={!!user} />

@@ -6,7 +6,7 @@ export default function HeroSection() {
     <section
       className="ts-hero-section"
       style={{
-        background: '#eef3fb',
+        background: '#fdf6ee',
         overflow: 'hidden',
         display: 'flex',
         alignItems: 'stretch',
@@ -31,8 +31,9 @@ export default function HeroSection() {
         <span
           style={{
             display: 'inline-block',
-            background: '#dbeafe',
-            color: '#1e40af',
+            background: '#fff4ec',
+            border: '1px solid #f0c896',
+            color: '#fc3f07',
             fontSize: 11,
             fontWeight: 700,
             letterSpacing: 1,
@@ -110,7 +111,7 @@ export default function HeroSection() {
             inset: 0,
             zIndex: 1,
             background:
-              'linear-gradient(to right, rgba(238,243,251,1) 0%, rgba(238,243,251,0.6) 12%, rgba(238,243,251,0) 28%)',
+              'linear-gradient(to right, rgba(253,246,238,1) 0%, rgba(253,246,238,0.6) 12%, rgba(253,246,238,0) 28%)',
           }}
         />
         <Image
@@ -147,7 +148,7 @@ export default function HeroSection() {
             width: 100% !important;
             padding: 48px 24px 40px !important;
             /* Darken bg so text is legible over the image */
-            background: rgba(238,243,251,0.88) !important;
+            background: rgba(253,246,238,0.88) !important;
           }
         }
       `}</style>

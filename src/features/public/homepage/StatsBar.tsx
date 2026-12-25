@@ -41,7 +41,7 @@ const features = [
 
 export default function StatsBar() {
   return (
-    <div className="border-b border-gray-200 bg-white">
+    <div className="border-b border-[#e8e0d6]">
       <div className="mx-auto max-w-[1100px] px-6">
         <div className="grid grid-cols-2 divide-x divide-y divide-gray-200 md:grid-cols-4 md:divide-y-0">
           {features.map((f) => (

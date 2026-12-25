@@ -77,7 +77,7 @@ function FaqItem({ icon, q, a }: { icon: React.ReactNode; q: string; a: string }
 
 export default function FaqSection() {
   return (
-    <section className="border-b border-gray-200 bg-[#F9FAFB] px-6 py-16">
+    <section className="border-b border-[#e8e0d6] px-6 py-16">
       <div className="mx-auto max-w-[1100px]">
 
         <div className="mb-12 text-center">

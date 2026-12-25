@@ -30,7 +30,7 @@ const items = [
 
 export default function OngoingSafetySection() {
   return (
-    <section style={{ background: '#ffffff', padding: '64px 24px' }}>
+    <section style={{ background: '#fdf6ee', padding: '64px 24px' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, marginBottom: 36 }}>
@@ -81,8 +81,8 @@ export default function OngoingSafetySection() {
         {/* Disclaimer */}
         <div
           style={{
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
+            background: '#ffffff',
+            border: '1px solid #e8e0d6',
             borderRadius: 10,
             padding: '14px 20px',
             display: 'flex',

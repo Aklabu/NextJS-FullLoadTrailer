@@ -12,7 +12,7 @@ function TrustItem({ icon, label }: { icon: React.ReactNode; label: string }) {
 
 export default function TrustSection() {
   return (
-    <section className="border-b border-gray-200 bg-[#F9FAFB] px-6 py-16">
+    <section className="border-b border-[#e8e0d6] px-6 py-16">
       <div className="mx-auto max-w-[1100px]">
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
 
