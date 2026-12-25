@@ -15,16 +15,17 @@ function formatBytes(bytes: number): string {
 function FileRow({ f, onRemove }: { f: UploadedFile; onRemove: (id: string) => void }) {
   const isError = f.status === 'error';
   const isDone = f.status === 'done';
+  const shown = isDone ? 100 : f.progress;
 
   return (
     <div className="flex items-center gap-3 rounded-xl border border-[#e8e0d6] bg-white p-3.5">
       {/* File icon */}
       <div
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm"
-        style={{ background: isError ? '#fef2f2' : '#f3ede4', color: isError ? '#ef4444' : '#fc3f07' }}
+        style={{ background: isError ? '#fef2f2' : isDone ? '#f0fdf4' : '#f3ede4', color: isError ? '#ef4444' : isDone ? '#16a34a' : '#fc3f07' }}
         aria-hidden="true"
       >
-        {isError ? '✕' : '📄'}
+        {isError ? '✕' : isDone ? '✓' : '📄'}
       </div>
 
       {/* Info + progress */}
@@ -33,18 +34,18 @@ function FileRow({ f, onRemove }: { f: UploadedFile; onRemove: (id: string) => v
         <div className="mt-1 flex items-center gap-2">
           <span className="text-xs text-neutral-400">{formatBytes(f.file.size)}</span>
           {isError && <span className="text-xs text-red-500">{f.errorMsg ?? 'Upload failed'}</span>}
-          {isDone && <span className="text-xs text-green-600">Uploaded</span>}
-          {(f.status === 'uploading' || f.status === 'pending') && (
-            <span className="text-xs text-neutral-400">{f.progress}%</span>
+          {isDone && <span className="text-xs font-medium text-green-600">100%</span>}
+          {!isError && !isDone && (
+            <span className="text-xs font-medium text-[#d93506]">{shown}%</span>
           )}
         </div>
-        {(f.status === 'uploading' || f.status === 'pending') && (
-          <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-[#f3ede4]">
+        {!isError && (
+          <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#f3ede4]">
             <div
-              className="h-full rounded-full transition-all duration-300"
-              style={{ width: `${f.progress}%`, background: '#fc3f07' }}
+              className="h-full rounded-full transition-colors duration-300"
+              style={{ width: `${shown}%`, background: isDone ? '#16a34a' : '#fc3f07' }}
               role="progressbar"
-              aria-valuenow={f.progress}
+              aria-valuenow={shown}
               aria-valuemin={0}
               aria-valuemax={100}
             />

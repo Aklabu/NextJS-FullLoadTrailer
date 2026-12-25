@@ -38,6 +38,9 @@ export default function RegisterPage() {
 
   const isLastStep = form.step === 4;
   const isSubmitting = form.submitStatus === 'submitting';
+  // real send progress; once everything is sent the server is still creating the account
+  const sendPercent = form.uploadProgress ?? 0;
+  const isSending = isSubmitting && sendPercent < 100;
 
   return (
     <div
@@ -162,16 +165,23 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-60 hover:enabled:bg-[#d93506]"
+                className={`relative flex items-center gap-2 overflow-hidden rounded-xl px-6 py-3 text-sm font-semibold text-white transition-all disabled:cursor-not-allowed hover:enabled:bg-[#d93506] ${isSubmitting ? '' : 'disabled:opacity-60'}`}
                 style={{ background: '#fc3f07' }}
+                aria-live="polite"
               >
+                {isSubmitting && (
+                  // progress fill along the bottom of the button
+                  <span className="absolute inset-x-0 bottom-0 h-1 bg-white/25" aria-hidden="true">
+                    <span className="block h-full bg-white transition-[width] duration-200" style={{ width: `${sendPercent}%` }} />
+                  </span>
+                )}
                 {isSubmitting ? (
                   <>
                     <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                     </svg>
-                    Submitting…
+                    {isSending ? `Uploading… ${sendPercent}%` : 'Creating account…'}
                   </>
                 ) : isLastStep ? (
                   <>

@@ -1,7 +1,7 @@
 // All Account & Auth API calls — one function per endpoint.
 // Import from this file in components; never call apiFetch directly for auth operations.
 
-import { apiFetch } from '@/lib/api/client';
+import { apiFetch, API_BASE, ApiError } from '@/lib/api/client';
 import type { UserRole, UserTier, VerificationStatus } from '@/lib/types/auth';
 
 // ─── Response types ──────────────────────────────────────────────────────────
@@ -126,6 +126,8 @@ export async function register(params: {
   business_license_number?: string;
   state_of_incorporation?: string;
   document_files?: File[];
+  // Called with 0-100 while the request body (including documents) is being sent
+  onUploadProgress?: (percent: number) => void;
 }): Promise<RegisterResponse> {
   // Use FormData so document files can be attached alongside text fields
   const body = new FormData();
@@ -147,10 +149,41 @@ export async function register(params: {
   // Append each file under the same field name — Django reads getlist('document_files')
   params.document_files?.forEach((file) => body.append('document_files', file));
 
-  return apiFetch<RegisterResponse>('/api/accounts/register/', {
-    method: 'POST',
-    body,
-    skipAuth: true,
+  if (!params.onUploadProgress) {
+    return apiFetch<RegisterResponse>('/api/accounts/register/', {
+      method: 'POST',
+      body,
+      skipAuth: true,
+    });
+  }
+  return postFormWithProgress<RegisterResponse>('/api/accounts/register/', body, params.onUploadProgress);
+}
+
+// fetch() can't report how much of a request body has been sent, so this uses XMLHttpRequest
+// to report real upload progress. Errors are shaped exactly like apiFetch's (ApiError).
+function postFormWithProgress<T>(path: string, body: FormData, onProgress: (percent: number) => void): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE}${path}`);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.upload.onload = () => onProgress(100);
+    xhr.onload = () => {
+      let data: Record<string, unknown> & { errors?: Record<string, string | string[]> | null } = {};
+      try { data = JSON.parse(xhr.responseText || '{}'); } catch { data = {}; }
+      if (xhr.status >= 200 && xhr.status < 300) { resolve(data as T); return; }
+      const errs = data?.errors as Record<string, unknown> | null | undefined;
+      const message =
+        (data?.message as string) ||
+        (data?.detail as string) ||
+        (errs?.detail as string) ||
+        'An unexpected error occurred.';
+      reject(new ApiError(xhr.status, message, (data?.errors as Record<string, string | string[]>) ?? null));
+    };
+    // network failure — same as a rejected fetch, so callers show "Unable to connect"
+    xhr.onerror = () => reject(new TypeError('Network request failed'));
+    xhr.send(body);
   });
 }
 

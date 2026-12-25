@@ -108,6 +108,8 @@ export function useRegistrationForm(initialRole: Role) {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle');
   const [submitError, setSubmitError] = useState('');
+  // 0-100 while the registration (with documents) is being sent; null when not sending
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
   // Update company field + clear its error
   const setCompanyField = useCallback((key: keyof CompanyInfo, value: string) => {
@@ -127,13 +129,14 @@ export function useRegistrationForm(initialRole: Role) {
     setFieldErrors((prev) => { const n = { ...prev }; delete n[key]; return n; });
   }, []);
 
-  // Stage files for upload — sent as document_files[] in the registration FormData
+  // Stage files for upload — sent as document_files[] in the registration FormData.
+  // Files are attached instantly, so they show as 100% complete right away.
   const addFiles = useCallback((files: File[]) => {
     const newEntries: UploadedFile[] = files.map((file) => ({
       id: `${Date.now()}-${Math.random()}`,
       file,
-      progress: 0,
-      status: 'pending',
+      progress: 100,
+      status: 'done',
     }));
     setUploadedFiles((prev) => [...prev, ...newEntries]);
   }, []);
@@ -168,6 +171,7 @@ export function useRegistrationForm(initialRole: Role) {
 
     setSubmitStatus('submitting');
     setSubmitError('');
+    setUploadProgress(0);
 
     try {
       // Tier value maps directly to the API — no transformation needed
@@ -188,12 +192,15 @@ export function useRegistrationForm(initialRole: Role) {
         business_license_number: roleFields.businessLicenseNumber || undefined,
         state_of_incorporation: roleFields.stateOfIncorporation || undefined,
         document_files: uploadedFiles.map((u) => u.file),
+        onUploadProgress: setUploadProgress,
       });
 
       setSubmitStatus('idle');
+      setUploadProgress(null);
       return true;
     } catch (err) {
       setSubmitStatus('error');
+      setUploadProgress(null);
       if (err instanceof ApiError) {
         // Surface first field-level error if present, otherwise the message
         const firstFieldError = err.errors
@@ -211,7 +218,7 @@ export function useRegistrationForm(initialRole: Role) {
     step, role, tier, setRole, setTier,
     company, setCompanyField,
     roleFields, setRoleField,
-    uploadedFiles, addFiles, removeFile,
+    uploadedFiles, addFiles, removeFile, uploadProgress,
     passwordFields, setPasswordField,
     fieldErrors,
     submitStatus, submitError,
