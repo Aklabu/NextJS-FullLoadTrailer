@@ -48,7 +48,7 @@ const steps = [
 
 export default function VerificationProcessSection() {
   return (
-    <section style={{ background: '#fdf6ee', borderBottom: '1px solid #e8e0d6', padding: '72px 24px' }}>
+    <section style={{ background: '#fdf6ee', padding: '72px 24px' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 48 }}>

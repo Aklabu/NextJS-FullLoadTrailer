@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export default function CtaSection() {
   return (
-    <section style={{ position: 'relative', overflow: 'hidden', minHeight: 200, display: 'flex', alignItems: 'center' }}>
+    <section style={{ position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center' }}>
       {/* Background image */}
       <Image
         src="/images/trust_safety/trust-safety-2.avif"
@@ -26,18 +26,19 @@ export default function CtaSection() {
         style={{
           position: 'relative',
           zIndex: 1,
-          padding: '56px 48px',
+          padding: '36px 48px',
           fontFamily: 'system-ui, -apple-system, sans-serif',
         }}
       >
         <h2
           style={{
             fontFamily: 'Georgia, serif',
-            fontSize: 'clamp(22px, 3vw, 32px)',
+            fontSize: 'clamp(20px, 2.2vw, 26px)',
             fontWeight: 700,
             color: '#ffffff',
-            margin: '0 0 12px',
-            maxWidth: 520,
+            margin: 0,
+            lineHeight: 1.25,
+            maxWidth: 760,
           }}
         >
           A More Trusted Marketplace<br />for the Household Goods Moving Industry.
@@ -51,8 +52,8 @@ export default function CtaSection() {
             background: '#fc3f07',
             color: '#ffffff',
             fontWeight: 700,
-            fontSize: 16,
-            padding: '14px 32px',
+            fontSize: 14,
+            padding: '11px 24px',
             borderRadius: 8,
             textDecoration: 'none',
             marginTop: 20,

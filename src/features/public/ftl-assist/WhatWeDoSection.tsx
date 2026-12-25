@@ -30,7 +30,7 @@ const services = [
 
 export default function WhatWeDoSection() {
   return (
-    <section style={{ background: '#fdf6ee', padding: '72px 24px', borderBottom: '1px solid #e8e0d6' }} className="ftl-what-section">
+    <section style={{ background: '#fdf6ee', padding: '72px 24px' }} className="ftl-what-section">
       <div style={{ maxWidth: 1100, margin: '0 auto', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
         {/* Section header */}
         <div style={{ textAlign: 'center', marginBottom: 48 }}>

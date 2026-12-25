@@ -8,7 +8,6 @@ export default function RealTeamSection() {
       className="ftl-team-section"
       style={{
         background: '#fdf6ee',
-        borderBottom: '1px solid #e8e0d6',
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
