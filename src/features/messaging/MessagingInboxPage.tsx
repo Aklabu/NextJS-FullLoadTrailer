@@ -243,7 +243,7 @@ export default function MessagingInboxPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[760px] px-6 py-8">
+    <div className="page-container py-8">
       {/* Header */}
       <div className="mb-5">
         <span className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#e8c99a] bg-white px-3.5 py-1 text-[11px] font-bold uppercase tracking-[1.5px] text-[#d93506]">

@@ -358,7 +358,7 @@ export default function GroupConversationPage() {
   const wsStyle = WS_STATUS_STYLES[wsStatus];
 
   return (
-    <div className="mx-auto flex max-w-[860px] flex-col px-4 sm:px-6" style={{ height: 'calc(100vh - 80px)', minHeight: 560 }}>
+    <div className="page-container flex flex-col" style={{ height: 'calc(100vh - 80px)', minHeight: 560 }}>
 
       {/* Header */}
       <div className="shrink-0 py-4">

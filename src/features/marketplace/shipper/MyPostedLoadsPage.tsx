@@ -141,6 +141,10 @@ export default function MyPostedLoadsPage() {
         router.push('/auth/login');
         return;
       }
+      if (err instanceof ApiError && err.status === 403) {
+        setLoadError('The Marketplace is available once your company is fully verified. You can track your verification status from your profile, and use the Bulletin Board in the meantime.');
+        return;
+      }
       setLoadError('Unable to load your loads. Please refresh the page.');
     } finally {
       setLoading(false);
@@ -160,7 +164,7 @@ export default function MyPostedLoadsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1100px] px-6 py-8">
+    <div className="page-container py-8">
 
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">

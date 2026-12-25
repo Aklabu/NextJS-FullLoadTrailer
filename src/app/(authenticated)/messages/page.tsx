@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { MessagingInboxPage } from '@/features/messaging';
+import { TierGate } from '@/components/TierGate';
 
 export const metadata = {
   title: 'Messages — FullTrailerLoad',
@@ -8,8 +9,10 @@ export const metadata = {
 
 export default function MessagesRoute() {
   return (
-    <Suspense fallback={<div className="flex min-h-[300px] items-center justify-center text-sm text-neutral-400">Loading messages…</div>}>
-      <MessagingInboxPage />
-    </Suspense>
+    <TierGate feature="messages">
+      <Suspense fallback={<div className="flex min-h-[300px] items-center justify-center text-sm text-neutral-400">Loading messages…</div>}>
+        <MessagingInboxPage />
+      </Suspense>
+    </TierGate>
   );
 }

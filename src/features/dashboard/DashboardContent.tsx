@@ -55,7 +55,7 @@ export function DashboardContent() {
 
   if (loading) {
     return (
-      <div className="px-6 py-12">
+      <div className="page-container py-12">
         <div className="h-8 w-64 animate-pulse rounded bg-neutral-200" />
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {[...Array(4)].map((_, i) => (
@@ -74,7 +74,7 @@ export function DashboardContent() {
   const statCards = getStatCards(user.role, stats);
 
   return (
-    <div className="px-6 py-8">
+    <div className="page-container py-8">
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl font-semibold text-neutral-900">

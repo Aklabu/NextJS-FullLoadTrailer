@@ -27,3 +27,37 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+
+/* Shared page width for app screens: full width with gutters on small screens,
+   75% of the viewport centered (12.5% each side) from md up. */
+@utility page-container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  @media (width >= 48rem) {
+    width: 75%;
+    padding-inline: 0;
+  }
+}
+
+/* Auth/form pages: content takes 40% of the viewport centered (30% empty each side) from md up. */
+@utility form-container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  @media (width >= 48rem) {
+    width: 40%;
+    padding-inline: 0;
+  }
+}
+
+/* Wider auth pages (e.g. account-type selection): content 60% centered (20% empty each side) from md up. */
+@utility wide-form-container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  @media (width >= 48rem) {
+    width: 60%;
+    padding-inline: 0;
+  }
+}

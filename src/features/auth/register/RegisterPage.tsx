@@ -48,7 +48,7 @@ export default function RegisterPage() {
       }}
     >
       {/* Top bar */}
-      <div className="mx-auto flex max-w-[1100px] items-center justify-end px-6 py-5">
+      <div className="form-container flex items-center justify-end py-5">
         <span className="text-sm text-neutral-500">
           Already have an account?{' '}
           <Link
@@ -61,7 +61,7 @@ export default function RegisterPage() {
       </div>
 
       {/* Main */}
-      <main className="mx-auto max-w-[520px] px-6 pb-20 pt-6">
+      <main className="form-container pb-20 pt-6">
 
         {/* Page header */}
         <div className="mb-8">

@@ -1,4 +1,5 @@
 import { MyPostedLoadsPage } from '@/features/marketplace/shipper';
+import { TierGate } from '@/components/TierGate';
 
 export const metadata = {
   title: 'My Posted Loads — FullTrailerLoad',
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function MyPostedLoadsRoute() {
-  return <MyPostedLoadsPage />;
+  return (
+    <TierGate feature="marketplace">
+      <MyPostedLoadsPage />
+    </TierGate>
+  );
 }
