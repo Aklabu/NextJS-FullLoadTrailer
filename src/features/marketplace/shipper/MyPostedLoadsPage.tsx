@@ -142,7 +142,7 @@ export default function MyPostedLoadsPage() {
         return;
       }
       if (err instanceof ApiError && err.status === 403) {
-        setLoadError('The Marketplace is available once your company is fully verified. You can track your verification status from your profile, and use the Bulletin Board in the meantime.');
+        setLoadError('The Marketplace is available on the Tier 2 Marketplace plan. You can upgrade from Subscription & Tier, and use the Bulletin Board in the meantime.');
         return;
       }
       setLoadError('Unable to load your loads. Please refresh the page.');

@@ -74,7 +74,7 @@ export default function HeroSection() {
               margin: '0 0 32px',
             }}
           >
-            A safer, verified marketplace for moving brokers, moving companies, and motor carriers — with industry-specific checks before access is granted.
+            A safer, verified marketplace for household goods brokers, moving companies, and motor carriers — with industry-specific checks before access is granted.
           </p>
 
           <Link

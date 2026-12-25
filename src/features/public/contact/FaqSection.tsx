@@ -10,12 +10,12 @@ const faqs = [
   {
     icon: '📍',
     q: 'Where can I track an active shipment?',
-    a: 'Every dispatched rate confirmation contains an authenticated telemetry token. Shippers and dispatchers can enter this token into our public Tracking Lookup page for real-time corridor GPS coordinates.',
+    a: 'Every dispatched rate confirmation contains an authenticated telemetry token. Moving companies and dispatchers can enter this token into our public Tracking Lookup page for real-time corridor GPS coordinates.',
     link: { label: 'Open Public Tracker ↗', href: '/tracking' },
   },
   {
     icon: '🔁',
-    q: 'Can I change my registered role (Carrier vs. Shipper)?',
+    q: 'Can I change my registered role (Carrier vs. Moving Company)?',
     a: 'Dual-authority logistics entities can toggle views inside Company Settings. If you initially onboarded with a carrier profile and need broker or shipper authority enabled, our compliance desk will activate it after validating authority credentials.',
     link: null,
   },
@@ -38,7 +38,7 @@ export default function ContactFaq() {
           Frequently Resolved Inquiries
         </h2>
         <p style={{ fontSize: 14, color: '#6b7280' }}>
-          Instant answers to high-frequency carrier and shipper queries.
+          Instant answers to high-frequency carrier and moving company queries.
         </p>
       </div>
 

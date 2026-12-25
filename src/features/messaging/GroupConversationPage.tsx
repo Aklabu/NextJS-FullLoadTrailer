@@ -377,7 +377,7 @@ export default function GroupConversationPage() {
                 </span>
               </div>
               <p className="mt-0.5 text-xs text-neutral-500">
-                One industry-wide chat — shippers, brokers, and carriers. Share loads, ask questions, stay connected.
+                One industry-wide chat — moving companies, carriers, and household goods brokers. Share loads, ask questions, stay connected.
               </p>
             </div>
           </div>

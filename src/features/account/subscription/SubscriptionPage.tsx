@@ -1,46 +1,153 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { getMe } from '@/features/auth/api/authApi';
+import { ApiError } from '@/lib/api/client';
+import type { UserTier } from '@/lib/types/auth';
 
-type Tier = 'basic' | 'advanced';
+const SERIF = { fontFamily: 'Georgia, "Times New Roman", serif' };
 
-const CURRENT_TIER: Tier = 'basic'; // TODO: from auth context
-
-const TIER_FEATURES = {
-  basic: [
-    'Post & browse bulletin board listings',
-    'Verified badge display',
-    'Basic contact reveal',
-    'Community network access',
-  ],
-  advanced: [
-    'Everything in Bulletin Board',
-    'Structured bidding & counteroffers',
-    'Booking confirmations with Job IDs',
-    'In-platform job-linked messaging',
-    'Carrier capacity postings',
-    'Broker pipeline dashboard',
-  ],
-};
-
-const BILLING_HISTORY = [
-  { date: 'Aug 1, 2026', description: 'Bulletin Board — Basic', amount: 'Free', status: 'Active' },
+// ── Tiers ────────────────────────────────────────────────────────────────────
+// Order matters: index = rank, used to decide which plans are upgrades.
+const TIERS: {
+  id: UserTier;
+  code: string;
+  name: string;
+  featured?: boolean;
+  highlights: string[];
+}[] = [
+  {
+    id: 'bulletin_board',
+    code: 'Tier 1A',
+    name: 'Free',
+    highlights: [
+      'Browse opportunities',
+      'Community bulletin board',
+      'Search and filter listings',
+      'Basic member screening',
+      'DOT / MC information (view only)',
+    ],
+  },
+  {
+    id: 'bulletin_plus',
+    code: 'Tier 1B',
+    name: 'Bulletin Plus',
+    highlights: [
+      'Everything in Free',
+      'Post loads and capacity (higher limits)',
+      'Priority placement',
+      'Private messaging',
+      'Basic insurance verification (COI)',
+    ],
+  },
+  {
+    id: 'full_marketplace',
+    code: 'Tier 2',
+    name: 'Marketplace',
+    featured: true,
+    highlights: [
+      'Everything in Bulletin Plus',
+      'Unlimited loads and capacity',
+      'Full DOT / MC and third-party verification',
+      'Advanced insurance verification (COI)',
+      'Bidding, counteroffers and carrier / mover matching',
+      'Job confirmations, documents and closing sheets',
+    ],
+  },
 ];
 
-function CheckIcon() {
+// ── Feature breakdown ────────────────────────────────────────────────────────
+// true = included, false = not included, string = included with that detail
+type Cell = boolean | string;
+const BREAKDOWN: { group: string; rows: { feature: string; values: [Cell, Cell, Cell] }[] }[] = [
+  {
+    group: 'Community & Posting',
+    rows: [
+      { feature: 'Browse opportunities', values: [true, true, true] },
+      { feature: 'Community bulletin board', values: [true, true, true] },
+      { feature: 'Post loads and capacity', values: [false, 'Higher limits', 'Unlimited'] },
+      { feature: 'Search and filter listings', values: [true, true, true] },
+      { feature: 'Priority placement', values: [false, true, true] },
+      { feature: 'Private messaging', values: [false, true, true] },
+    ],
+  },
+  {
+    group: 'Verification & Screening',
+    rows: [
+      { feature: 'Basic member screening', values: [true, true, true] },
+      { feature: 'DOT / MC information', values: ['View only', 'View only', 'Full verification'] },
+      { feature: 'Insurance verification (COI)', values: [false, 'Basic', 'Advanced'] },
+      { feature: 'Third-party verification', values: [false, false, true] },
+    ],
+  },
+  {
+    group: 'Marketplace Features',
+    rows: [
+      { feature: 'Structured load listings', values: [false, false, true] },
+      { feature: 'Bidding and counteroffers', values: [false, false, true] },
+      { feature: 'Carrier / mover matching', values: [false, false, true] },
+      { feature: 'Job confirmations', values: [false, false, true] },
+      { feature: 'Document management', values: [false, false, true] },
+      { feature: 'Closing sheets', values: [false, false, true] },
+    ],
+  },
+];
+
+function CheckIcon({ className = 'text-[#fc3f07]' }: { className?: string }) {
   return (
-    <svg className="h-4 w-4 shrink-0 text-[#fc3f07]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+    <svg className={`h-4 w-4 shrink-0 ${className}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
       <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
     </svg>
   );
 }
 
+function ValueCell({ value, featured }: { value: Cell; featured: boolean }) {
+  if (value === true) {
+    return (
+      <span className="inline-flex justify-center" aria-label="Included">
+        <CheckIcon className={featured ? 'text-[#fc3f07]' : 'text-emerald-500'} />
+      </span>
+    );
+  }
+  if (value === false) {
+    return <span className="text-neutral-300" aria-label="Not included">—</span>;
+  }
+  return (
+    <span className={`text-xs font-semibold ${featured ? 'text-[#d93506]' : 'text-neutral-600'}`}>{value}</span>
+  );
+}
+
 export default function SubscriptionPage() {
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const router = useRouter();
+  const [currentTier, setCurrentTier] = useState<UserTier | null>(null);
+  const [upgradeTarget, setUpgradeTarget] = useState<(typeof TIERS)[number] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getMe()
+      .then((res) => {
+        if (!cancelled) setCurrentTier(res.data.tier);
+      })
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 401) {
+          router.push('/auth/login');
+          return;
+        }
+        // Unknown failure — show the page as Free so the comparison is still usable
+        if (!cancelled) setCurrentTier('bulletin_board');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  const currentRank = TIERS.findIndex((t) => t.id === currentTier);
+  const current = currentRank >= 0 ? TIERS[currentRank] : null;
 
   return (
-    <div className="mx-auto max-w-[700px] space-y-6 px-6 py-10">
+    <div className="page-container space-y-8 py-10">
 
       {/* Header */}
       <div>
@@ -48,146 +155,185 @@ export default function SubscriptionPage() {
           <span className="h-1 w-1 rounded-full bg-[#fc3f07]" aria-hidden="true" />
           ACCOUNT PLAN
         </span>
-        <h1
-          className="mt-3 text-[clamp(22px,3vw,28px)] font-normal text-neutral-900"
-          style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-        >
+        <h1 className="mt-3 text-[clamp(22px,3vw,28px)] font-normal text-neutral-900" style={SERIF}>
           Subscription &amp; Tier
         </h1>
         <p className="mt-1 text-sm text-neutral-500">
           Manage your plan and access level.
+          {current && (
+            <>
+              {' '}You&apos;re on <span className="font-semibold text-neutral-800">{current.code} · {current.name}</span>.
+            </>
+          )}
         </p>
       </div>
 
-      {/* Current plan card */}
-      <div className="rounded-2xl border border-[#e8e0d6] bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[1px] text-neutral-400">Current plan</p>
-            <p
-              className="mt-1 text-xl font-normal text-neutral-900"
-              style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
+      {/* Plan cards */}
+      <div className="grid gap-5 md:grid-cols-3">
+        {TIERS.map((tier, rank) => {
+          const isCurrent = tier.id === currentTier;
+          const isUpgrade = currentTier !== null && rank > currentRank;
+          return (
+            <div
+              key={tier.id}
+              className={`relative flex flex-col rounded-2xl border bg-white p-6 shadow-sm ${
+                isCurrent
+                  ? 'border-[#fc3f07] ring-2 ring-[#fc3f07]/15'
+                  : tier.featured
+                    ? 'border-[#f0c896]'
+                    : 'border-[#e8e0d6]'
+              }`}
             >
-              {CURRENT_TIER === 'basic' ? 'Bulletin Board' : 'Marketplace'}
-            </p>
-          </div>
-          <span
-            className="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[1px]"
-            style={{
-              background: CURRENT_TIER === 'advanced' ? '#fff0e0' : '#f3ede4',
-              color: CURRENT_TIER === 'advanced' ? '#d93506' : '#7a7168',
-            }}
-          >
-            {CURRENT_TIER === 'basic' ? 'FREE — ALWAYS' : 'TIER 2'}
-          </span>
-        </div>
+              {tier.featured && (
+                <span className="absolute -top-3 right-5 rounded-full bg-[#fc3f07] px-3 py-1 text-[10px] font-bold uppercase tracking-[1px] text-white shadow-sm">
+                  ★ Most complete
+                </span>
+              )}
 
-        <ul className="space-y-2.5">
-          {TIER_FEATURES[CURRENT_TIER].map((f) => (
-            <li key={f} className="flex items-center gap-2.5 text-sm text-neutral-700">
-              <CheckIcon /> {f}
-            </li>
-          ))}
-        </ul>
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div>
+                  <p className={`text-xs font-bold uppercase tracking-[1px] ${tier.featured ? 'text-[#d93506]' : 'text-neutral-400'}`}>
+                    {tier.featured ? '★ ' : ''}{tier.code}
+                  </p>
+                  <p className="mt-1 text-xl font-normal text-neutral-900" style={SERIF}>{tier.name}</p>
+                </div>
+                {isCurrent && (
+                  <span className="shrink-0 rounded-full bg-[#fff4ec] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[1px] text-[#d93506]">
+                    Current plan
+                  </span>
+                )}
+              </div>
 
-        {CURRENT_TIER === 'basic' && (
-          <button
-            type="button"
-            onClick={() => setShowUpgradeModal(true)}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
-            style={{ background: '#fc3f07' }}
-          >
-            Upgrade to Marketplace
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-              <path fillRule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
-            </svg>
-          </button>
-        )}
+              <ul className="flex-1 space-y-2.5">
+                {tier.highlights.map((h) => (
+                  <li key={h} className="flex items-start gap-2.5 text-sm text-neutral-700">
+                    <CheckIcon className="mt-0.5 text-[#fc3f07]" /> {h}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6">
+                {currentTier === null ? (
+                  <div className="h-[42px] animate-pulse rounded-xl bg-[#f3ede4]" aria-hidden="true" />
+                ) : isCurrent ? (
+                  <div className="flex h-[42px] items-center justify-center rounded-xl border border-[#e8e0d6] bg-[#fdf6ee] text-sm font-semibold text-neutral-500">
+                    Your current plan
+                  </div>
+                ) : isUpgrade ? (
+                  <button
+                    type="button"
+                    onClick={() => setUpgradeTarget(tier)}
+                    className={`flex h-[42px] w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors ${
+                      tier.featured
+                        ? 'bg-[#fc3f07] text-white hover:bg-[#d93506]'
+                        : 'border border-[#fc3f07] text-[#fc3f07] hover:bg-[#fff4ec]'
+                    }`}
+                  >
+                    Upgrade to {tier.name} →
+                  </button>
+                ) : (
+                  <div className="flex h-[42px] items-center justify-center text-xs text-neutral-400">
+                    Included in your plan
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Comparison table */}
-      <div className="rounded-2xl border border-[#e8e0d6] bg-white shadow-sm overflow-hidden">
-        <div className="px-6 pt-5 pb-3">
-          <h2
-            className="text-base font-semibold text-neutral-800"
-            style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-          >
-            Plan comparison
-          </h2>
+      {/* Full feature breakdown */}
+      <div className="overflow-hidden rounded-2xl border border-[#e8e0d6] bg-white shadow-sm">
+        <div className="px-6 pb-4 pt-6">
+          <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-[#d93506]">Tier comparison</p>
+          <h2 className="mt-1 text-xl font-normal text-neutral-900" style={SERIF}>Full Feature Breakdown</h2>
+          <p className="mt-1 text-sm text-neutral-500">Compare access levels and capabilities across all three tiers.</p>
         </div>
 
-        <table className="w-full text-sm" aria-label="Plan comparison">
-          <thead>
-            <tr className="border-t border-[#e8e0d6] bg-[#fafaf8]">
-              <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-[1px] text-neutral-400">Feature</th>
-              <th className="px-4 py-3 text-center text-xs font-semibold uppercase tracking-[1px] text-neutral-400">Bulletin</th>
-              <th className="px-4 py-3 text-center text-xs font-semibold uppercase tracking-[1px] text-[#d93506]">Marketplace</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              { feature: 'Post & browse listings', basic: true, advanced: true },
-              { feature: 'Verified badge display', basic: true, advanced: true },
-              { feature: 'Basic contact reveal', basic: true, advanced: true },
-              { feature: 'Structured bidding', basic: false, advanced: true },
-              { feature: 'Counteroffers', basic: false, advanced: true },
-              { feature: 'Booking confirmation + Job ID', basic: false, advanced: true },
-              { feature: 'In-platform messaging', basic: false, advanced: true },
-              { feature: 'Carrier capacity postings', basic: false, advanced: true },
-              { feature: 'Broker dashboard', basic: false, advanced: true },
-            ].map((row, i) => (
-              <tr key={row.feature} className={`border-t border-[#f0ece6] ${i % 2 === 0 ? '' : 'bg-[#fdfcfb]'}`}>
-                <td className="px-6 py-3 text-neutral-700">{row.feature}</td>
-                <td className="px-4 py-3 text-center">
-                  {row.basic
-                    ? <span className="text-emerald-500">✓</span>
-                    : <span className="text-neutral-300">–</span>}
-                </td>
-                <td className="px-4 py-3 text-center">
-                  {row.advanced
-                    ? <span className="text-[#fc3f07] font-bold">✓</span>
-                    : <span className="text-neutral-300">–</span>}
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm" aria-label="Full feature breakdown">
+            <thead>
+              <tr className="border-t border-[#e8e0d6] bg-[#fdf6ee]">
+                <th className="w-[40%] px-6 py-3 text-left text-xs font-semibold uppercase tracking-[1px] text-neutral-400">
+                  Feature
+                </th>
+                {TIERS.map((t) => (
+                  <th
+                    key={t.id}
+                    className={`px-4 py-3 text-center ${t.featured ? 'bg-[#fff4ec]' : ''}`}
+                  >
+                    <span className={`block text-[11px] font-bold uppercase tracking-[1px] ${t.featured ? 'text-[#d93506]' : 'text-neutral-400'}`}>
+                      {t.featured ? '★ ' : ''}{t.code}
+                    </span>
+                    <span className="mt-0.5 block text-sm font-semibold text-neutral-800">{t.name}</span>
+                    {t.id === currentTier && (
+                      <span className="mt-1 inline-block rounded-full bg-[#fc3f07] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[1px] text-white">
+                        You
+                      </span>
+                    )}
+                  </th>
+                ))}
               </tr>
+            </thead>
+            {BREAKDOWN.map((section, s) => (
+              <tbody key={section.group}>
+                <tr className="border-t border-[#e8e0d6]">
+                  <th
+                    colSpan={4}
+                    scope="colgroup"
+                    className="bg-[#fafaf8] px-6 py-2.5 text-left text-[11px] font-bold uppercase tracking-[1.5px] text-neutral-500"
+                  >
+                    <span className="mr-2 text-[#fc3f07]">{s + 1}.</span>{section.group}
+                  </th>
+                </tr>
+                {section.rows.map((row) => (
+                  <tr key={row.feature} className="border-t border-[#f0ece6]">
+                    <td className="px-6 py-3 text-neutral-700">{row.feature}</td>
+                    {row.values.map((v, i) => (
+                      <td
+                        key={i}
+                        className={`px-4 py-3 text-center ${TIERS[i].featured ? 'bg-[#fffaf5]' : ''}`}
+                      >
+                        <ValueCell value={v} featured={!!TIERS[i].featured} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
             ))}
-          </tbody>
-        </table>
+          </table>
+        </div>
 
-        <div className="border-t border-[#e8e0d6] px-6 py-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-neutral-400">Pricing values are TBD — contact us for current rates.</span>
-            <Link href="/pricing" className="text-xs font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">
-              View full pricing →
-            </Link>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e8e0d6] px-6 py-4">
+          <span className="text-xs text-neutral-400">Pricing values are TBD — contact us for current rates.</span>
+          <Link href="/pricing" className="text-xs font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">
+            View full pricing →
+          </Link>
         </div>
       </div>
 
       {/* Billing history */}
       <div className="rounded-2xl border border-[#e8e0d6] bg-white p-6 shadow-sm">
-        <h2
-          className="mb-4 text-base font-semibold text-neutral-800"
-          style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-        >
+        <h2 className="mb-4 text-base font-semibold text-neutral-800" style={SERIF}>
           Billing history
         </h2>
-        {BILLING_HISTORY.length === 0 ? (
-          <p className="text-sm text-neutral-400">No billing history yet.</p>
-        ) : (
+        {current ? (
           <div className="divide-y divide-[#f0ece6]">
-            {BILLING_HISTORY.map((row) => (
-              <div key={row.date} className="flex items-center justify-between py-3">
-                <div>
-                  <p className="text-sm font-medium text-neutral-800">{row.description}</p>
-                  <p className="text-xs text-neutral-400">{row.date}</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-sm font-semibold text-neutral-700">{row.amount}</span>
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">{row.status}</span>
-                </div>
+            <div className="flex items-center justify-between py-3">
+              <div>
+                <p className="text-sm font-medium text-neutral-800">{current.code} — {current.name}</p>
+                <p className="text-xs text-neutral-400">Current plan</p>
               </div>
-            ))}
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-semibold text-neutral-700">
+                  {current.id === 'bulletin_board' ? 'Free' : '—'}
+                </span>
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">Active</span>
+              </div>
+            </div>
           </div>
+        ) : (
+          <p className="text-sm text-neutral-400">No billing history yet.</p>
         )}
         <p className="mt-4 text-xs text-neutral-400">
           Payments are pending final client confirmation. Contact{' '}
@@ -197,37 +343,41 @@ export default function SubscriptionPage() {
       </div>
 
       {/* Upgrade confirmation modal */}
-      {showUpgradeModal && (
+      {upgradeTarget && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(3px)' }}
-          role="dialog" aria-modal="true" aria-label="Upgrade to Marketplace"
+          role="dialog" aria-modal="true" aria-label={`Upgrade to ${upgradeTarget.name}`}
         >
           <div className="w-full max-w-[440px] rounded-2xl border border-[#e8e0d6] bg-white p-7 shadow-2xl">
             <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl text-2xl" style={{ background: '#fff0e0' }} aria-hidden="true">
               🚀
             </div>
-            <h3
-              className="mb-2 text-xl font-normal text-neutral-900"
-              style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-            >
-              Upgrade to Marketplace
+            <p className="text-[11px] font-bold uppercase tracking-[1px] text-[#d93506]">{upgradeTarget.code}</p>
+            <h3 className="mb-3 mt-1 text-xl font-normal text-neutral-900" style={SERIF}>
+              Upgrade to {upgradeTarget.name}
             </h3>
+            <ul className="mb-5 space-y-2">
+              {upgradeTarget.highlights.map((h) => (
+                <li key={h} className="flex items-start gap-2 text-sm text-neutral-600">
+                  <CheckIcon className="mt-0.5 text-[#fc3f07]" /> {h}
+                </li>
+              ))}
+            </ul>
             <p className="mb-6 text-sm leading-relaxed text-neutral-500">
-              Unlock structured bidding, counteroffers, booking confirmations, and in-platform messaging.
               Our team will contact you to confirm pricing and complete the upgrade.
             </p>
             <div className="flex gap-3">
               <button
                 type="button"
-                onClick={() => setShowUpgradeModal(false)}
+                onClick={() => setUpgradeTarget(null)}
                 className="flex-1 rounded-xl border border-[#e0d5c8] py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]"
               >
                 Cancel
               </button>
               <Link
-                href="/contact?subject=Marketplace+Upgrade"
-                onClick={() => setShowUpgradeModal(false)}
+                href={`/contact?subject=${encodeURIComponent(`${upgradeTarget.name} Upgrade`)}`}
+                onClick={() => setUpgradeTarget(null)}
                 className="flex flex-1 items-center justify-center rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
                 style={{ background: '#fc3f07' }}
               >

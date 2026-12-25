@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { getCompanyReviews } from '@/features/messaging/api/reviewsAPI';
+import { ROLE_LABELS } from '@/lib/roles';
 import type {
   CompanyReview,
   ReviewSummary,
@@ -281,7 +282,7 @@ export default function ReviewsViewPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-semibold text-neutral-800">{r.reviewer_name}</p>
-                      <span className="rounded-full bg-[#f3ede4] px-2 py-0.5 text-[10px] font-medium capitalize text-neutral-500">{r.reviewer_role}</span>
+                      <span className="rounded-full bg-[#f3ede4] px-2 py-0.5 text-[10px] font-medium text-neutral-500">{ROLE_LABELS[r.reviewer_role] ?? r.reviewer_role}</span>
                     </div>
                     <div className="mt-1 flex items-center gap-2">
                       <StarDisplay rating={r.overall_rating} size="sm" />

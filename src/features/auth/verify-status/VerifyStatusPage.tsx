@@ -38,8 +38,8 @@ const STATUS_CONFIG: Record<
     bannerBg: 'bg-amber-50',
     bannerBorder: 'border-amber-200',
     headingColor: 'text-amber-800',
-    heading: 'Your application is under review',
-    subheading: 'Our team is reviewing your submitted information and documents. This usually takes 1–2 business days.',
+    heading: 'Your paid plan is being set up',
+    subheading: 'Our team will contact you to complete payment for your plan. Your account is verified as soon as payment is done.',
   },
   verified: {
     icon: (
@@ -114,9 +114,9 @@ function NextSteps({ status }: { status: VerificationStatus }) {
 
   const steps: Record<string, { icon: string; title: string; body: string }[]> = {
     pending: [
-      { icon: '🔍', title: 'Documents reviewed', body: 'Our compliance team checks your submitted insurance, authority, and license documents.' },
-      { icon: '✅', title: 'Identity confirmed', body: 'We cross-reference your DOT/MC numbers or business license with public records.' },
-      { icon: '📧', title: 'Decision emailed', body: "You'll receive an email once a decision is made. Check your spam folder if you haven't heard back." },
+      { icon: '📞', title: 'We contact you', body: 'Our team reaches out using the email and phone number you registered with.' },
+      { icon: '💳', title: 'Complete payment', body: 'We confirm your plan and pricing, and you complete the payment.' },
+      { icon: '✅', title: 'Account verified', body: "Once payment is done we mark your account as verified and email you. Check your spam folder if you haven't heard back." },
     ],
     needs_info: [
       { icon: '📋', title: 'Review the request below', body: 'Read the specific information our team is asking for.' },

@@ -10,6 +10,7 @@ import VerificationBadge from '@/components/VerificationBadge';
 import { getPublicProfile } from '@/features/messaging/api/reviewsAPI';
 import type { PublicProfileData } from '@/features/messaging/api/reviewsAPI';
 import type { VerificationStatus, UserRole } from '@/lib/types/auth';
+import { ROLE_LABELS } from '@/lib/roles';
 
 interface ReviewItem {
   id: string;
@@ -36,11 +37,6 @@ function StarRating({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'lg
   );
 }
 
-const ROLE_LABELS: Record<UserRole, string> = {
-  shipper: 'Shipper / Moving Co.',
-  broker: 'Moving Broker',
-  carrier: 'Carrier / Owner-Op',
-};
 
 // Format ISO date string to "Month YYYY" for member-since display
 function formatMemberSince(iso: string): string {
@@ -226,7 +222,7 @@ export default function PublicProfilePage() {
                     <div className="mb-2 flex items-start justify-between gap-3">
                       <div>
                         <p className="text-sm font-semibold text-neutral-800">{r.reviewerName}</p>
-                        <p className="text-[11px] text-neutral-400 capitalize">{r.role}</p>
+                        <p className="text-[11px] text-neutral-400">{ROLE_LABELS[r.role] ?? r.role}</p>
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0">
                         <StarRating rating={r.rating} size="sm" />

@@ -50,7 +50,7 @@ const roles = [
     title: 'Moving Company',
     subtitle: 'Post loads',
     description: 'Find reliable carriers, manage shipments, and complete moves.',
-    btnLabel: 'Register as a Mover',
+    btnLabel: 'Register as a Moving Company',
   },
   {
     role: 'carrier' as Role,
@@ -66,7 +66,7 @@ const roles = [
     title: 'Household Goods Broker',
     subtitle: 'Post loads',
     description: 'Post loads and find qualified carriers and moving companies.',
-    btnLabel: 'Register as a Broker',
+    btnLabel: 'Register as a Household Goods Broker',
   },
 ];
 

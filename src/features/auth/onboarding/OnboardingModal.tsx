@@ -107,11 +107,11 @@ function BiddingVisual() {
       <div className="flex flex-col items-center gap-4 w-60">
         {/* Flow diagram */}
         {[
-          { icon: '📦', label: 'Shipper posts load', color: '#fff0e0', textColor: '#d93506' },
+          { icon: '📦', label: 'Moving company posts load', color: '#fff0e0', textColor: '#d93506' },
           { icon: '⬇️', label: '', color: 'transparent', textColor: '#999' },
           { icon: '🚚', label: 'Carrier places bid', color: '#e6f0f2', textColor: '#224248' },
           { icon: '⬇️', label: '', color: 'transparent', textColor: '#999' },
-          { icon: '🤝', label: 'Shipper accepts / counters', color: '#d1fae5', textColor: '#065f46' },
+          { icon: '🤝', label: 'Moving company accepts / counters', color: '#d1fae5', textColor: '#065f46' },
           { icon: '⬇️', label: '', color: 'transparent', textColor: '#999' },
           { icon: '📋', label: 'Booking confirmed + Job ID', color: '#f3ede4', textColor: '#7a4a1a' },
         ].map((row, i) =>
@@ -180,7 +180,7 @@ function buildSlides(role: UserRole): Slide[] {
       step: 3,
       badge: 'HOW IT WORKS',
       headline: 'Bidding in 4 steps',
-      body: 'A shipper posts a load with pricing mode (fixed, best offer, or open bidding). Carriers submit bids. The shipper accepts or counters. Once accepted, a booking confirmation locks in the agreed rate.',
+      body: 'A moving company posts a load with pricing mode (fixed, best offer, or open bidding). Carriers submit bids. The moving company accepts or counters. Once accepted, a booking confirmation locks in the agreed rate.',
       visual: <BiddingVisual />,
       tip: 'All messaging stays in-platform, tied to the specific job ID.',
     },

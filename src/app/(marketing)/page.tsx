@@ -12,7 +12,7 @@ import FaqSection from '@/features/public/homepage/FaqSection';
 export const metadata: Metadata = {
   title: 'FullTrailerLoad — Full Trailer Loads. Real Carriers. Zero Friction.',
   description:
-    'Move beyond static bulletin boards. FullTrailerLoad connects verified shippers, brokers, and carriers through transparent bidding, binding rate confirmations, and vetted carrier trust.',
+    'Move beyond static bulletin boards. FullTrailerLoad connects verified moving companies, carriers, and household goods brokers through transparent bidding, binding rate confirmations, and vetted carrier trust.',
 };
 
 // True only if the access-token cookie belongs to a live session. Checked against the API

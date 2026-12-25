@@ -8,6 +8,7 @@ import { getMe, patchMe, logout } from '@/features/auth/api/authApi';
 import { getRefreshToken, clearTokens } from '@/lib/api/tokens';
 import { ApiError } from '@/lib/api/client';
 import type { VerificationStatus, UserRole } from '@/lib/types/auth';
+import { ROLE_LABELS } from '@/lib/roles';
 
 // Editable fields — maps 1-to-1 with patchMe snake_case keys
 interface ProfileFields {
@@ -84,16 +85,11 @@ function Skeleton() {
   );
 }
 
-const ROLE_LABELS: Record<UserRole, string> = {
-  shipper: 'Shipper / Moving Company',
-  broker: 'Moving Broker',
-  carrier: 'Carrier / Owner-Operator',
-};
 
 const STATUS_DESCRIPTIONS: Record<VerificationStatus, string> = {
-  verified: 'Your account is fully verified. You have access to the Bulletin Board and Marketplace.',
+  verified: 'Your account is verified. Your plan decides which features you can use — see Subscription & Tier.',
   basic: 'You have Bulletin Board access. Upgrade to Advanced verification to unlock the Marketplace.',
-  pending: 'Your documents are under review. This usually takes 1–2 business days.',
+  pending: 'Your paid plan is awaiting payment. Our team will contact you, and your account is verified once payment is complete.',
   needs_info: 'Our team has requested additional information. Check your verification status.',
   rejected: 'Your application was not approved. Please review the reason and resubmit.',
   unverified: 'Your account has not been submitted for verification yet.',

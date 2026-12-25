@@ -131,7 +131,7 @@ export default function PostCapacityPage() {
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
         </div>
         <h1 className="mb-2 text-2xl font-normal text-neutral-900" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>Capacity posted</h1>
-        <p className="mb-8 text-sm text-neutral-500">Your available capacity is now visible to shippers and brokers on your route.</p>
+        <p className="mb-8 text-sm text-neutral-500">Your available capacity is now visible to moving companies and household goods brokers on your route.</p>
         <div className="flex flex-col gap-3">
           <Link href="/marketplace/carrier/my-capacity" className="flex w-full items-center justify-center rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]" style={{ background: '#fc3f07' }}>View my postings →</Link>
           <button type="button" onClick={() => { setFields(INITIAL); setSubmitState('idle'); }}
@@ -157,7 +157,7 @@ export default function PostCapacityPage() {
           {isEditMode ? 'Edit capacity posting' : 'Post available capacity'}
         </h1>
         <p className="mt-1 text-sm text-neutral-500">
-          {isEditMode ? 'Update your capacity listing details.' : 'Advertise your empty trailer space so shippers and brokers can find you.'}
+          {isEditMode ? 'Update your capacity listing details.' : 'Advertise your empty trailer space so moving companies and household goods brokers can find you.'}
         </p>
       </div>
 

@@ -11,6 +11,7 @@ import { ApiError } from '@/lib/api/client';
 import { getMe } from '@/features/auth/api/authApi';
 import type { ThreadMessage, ConversationDetail } from './api/conversationAPI';
 import type { WsStatus } from './api/wsMessagingAPI';
+import { ROLE_LABELS } from '@/lib/roles';
 
 const JOB_STATUS_STYLES: Record<string, { bg: string; text: string }> = {
   bidding:   { bg: '#fff7ed', text: '#d93506' },
@@ -265,7 +266,7 @@ export default function ConversationPage({ conversationId }: Props) {
               </div>
               <div>
                 <p className="text-sm font-semibold text-neutral-800">{counterparty?.company_name}</p>
-                <p className="text-xs capitalize text-neutral-400">{counterparty?.role}</p>
+                <p className="text-xs text-neutral-400">{counterparty?.role ? (ROLE_LABELS[counterparty.role] ?? counterparty.role) : null}</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-3">

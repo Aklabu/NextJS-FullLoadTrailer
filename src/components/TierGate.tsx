@@ -24,7 +24,7 @@ const COPY: Record<LockedFeature, { badge: string; title: string; body: string }
   messages: {
     badge: 'MESSAGES · LOCKED',
     title: 'Unlock private messaging',
-    body: 'Chat one-on-one with verified shippers, brokers and carriers, with every conversation tied to its job. Upgrade your Free account to get access.',
+    body: 'Chat one-on-one with verified moving companies, carriers and household goods brokers, with every conversation tied to its job. Upgrade your Free account to get access.',
   },
 };
 

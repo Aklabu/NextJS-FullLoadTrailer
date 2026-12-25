@@ -27,7 +27,7 @@ const roles = [
   },
   {
     icon: '🤝',
-    title: 'Moving Brokers',
+    title: 'Household Goods Brokers',
     color: '#1e3a5f',
     isHighlighted: false,
     items: [

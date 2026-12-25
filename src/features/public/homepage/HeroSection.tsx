@@ -88,7 +88,7 @@ export default function HeroSection() {
 
             <p className="max-w-[420px] text-sm leading-[1.65] text-white">
               Connect moving companies, carriers,<br />
-              and moving brokers. Find household goods<br />
+              and household goods brokers. Find household goods<br />
               loads, post available trailer space, and<br />
               coordinate moves—all in one place.
             </p>

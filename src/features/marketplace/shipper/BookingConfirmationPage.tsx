@@ -191,7 +191,7 @@ export default function BookingConfirmationPage({ id }: Props) {
       {/* Both parties — contact info revealed post-booking */}
       <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[
-          { role: 'Shipper', party: b.shipper, icon: '📦' },
+          { role: 'Moving Company', party: b.shipper, icon: '📦' },
           { role: 'Carrier', party: b.carrier, icon: '🚚' },
         ].map(({ role, party, icon }) => (
           <div key={role} className="rounded-2xl border border-[#e8e0d6] bg-white p-4 shadow-sm">

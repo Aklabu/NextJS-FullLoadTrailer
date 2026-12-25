@@ -1,4 +1,5 @@
 import type { Role, Tier, RoleFields, FieldErrors } from './useRegistrationForm';
+import { ROLE_LABELS } from '@/lib/roles';
 
 interface Props {
   role: Role;
@@ -37,11 +38,6 @@ function Field({
   );
 }
 
-const ROLE_LABELS: Record<Role, string> = {
-  shipper: 'Shipper / Moving Company',
-  broker: 'Moving Broker',
-  carrier: 'Carrier / Owner-Operator',
-};
 
 export default function StepRoleFields({ role, tier, fields, errors, onTierChange, onFieldChange }: Props) {
   // Compliance notice text depends on whether a paid tier is selected

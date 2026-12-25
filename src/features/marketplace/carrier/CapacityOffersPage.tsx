@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import VerificationBadge from '@/components/VerificationBadge';
 import { getCapacityOffers, type CapacityOffer, type CapacityPosting } from '@/features/marketplace/api/capacityBoardApi';
 import { ApiError } from '@/lib/api/client';
+import { ROLE_LABELS } from '@/lib/roles';
 
 interface Props {
   id: string;
@@ -74,7 +75,7 @@ function OfferCard({ offer, postingId }: { offer: CapacityOffer; postingId: stri
                 className="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[1px]"
                 style={{ background: roleCfg.bg, color: roleCfg.text }}
               >
-                {offer.offered_by.role}
+                {ROLE_LABELS[offer.offered_by.role] ?? offer.offered_by.role}
               </span>
             </div>
             <p className="mt-0.5 text-[11px] text-neutral-400">{timeAgo(offer.offered_at)}</p>
@@ -159,7 +160,7 @@ export default function CapacityOffersPage({ id }: Props) {
           Offers received
         </h1>
         <p className="mt-1 text-sm text-neutral-500">
-          Shippers and brokers interested in your capacity on this route.
+          Moving companies and household goods brokers interested in your capacity on this route.
         </p>
       </div>
 
@@ -206,7 +207,7 @@ export default function CapacityOffersPage({ id }: Props) {
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#e0d5c8] bg-white py-16 text-center">
               <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl text-2xl" style={{ background: '#f3ede4' }} aria-hidden="true">📬</div>
               <p className="text-base font-medium text-neutral-700">No offers yet</p>
-              <p className="mt-1 text-sm text-neutral-400">Shippers and brokers can reach out about this capacity posting.</p>
+              <p className="mt-1 text-sm text-neutral-400">Moving companies and household goods brokers can reach out about this capacity posting.</p>
             </div>
           ) : (
             <div className="space-y-4">

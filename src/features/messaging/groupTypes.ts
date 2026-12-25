@@ -24,8 +24,4 @@ export const ROLE_COLORS: Record<string, string> = {
   carrier: '#e879f9',   // magenta
 };
 
-export const ROLE_LABELS: Record<string, string> = {
-  shipper: 'Shipper',
-  broker: 'Broker',
-  carrier: 'Carrier',
-};
+export { ROLE_LABELS } from '@/lib/roles';

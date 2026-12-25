@@ -347,7 +347,7 @@ export default function CarrierLoadDetailPage({ id }: Props) {
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
                 <p className="text-xs font-semibold uppercase tracking-[1px] text-amber-600">Bid pending</p>
                 <p className="mt-1 text-2xl font-bold text-neutral-900">${myAmount.toLocaleString()}</p>
-                <p className="mt-1 text-xs text-amber-700">Waiting for shipper&apos;s response.</p>
+                <p className="mt-1 text-xs text-amber-700">Waiting for the moving company&apos;s response.</p>
               </div>
               <button type="button" onClick={handleWithdraw} disabled={submitting}
                 className="w-full rounded-xl border border-red-200 py-2.5 text-sm font-semibold text-red-500 transition-colors hover:bg-red-50 disabled:opacity-60">
@@ -355,7 +355,7 @@ export default function CarrierLoadDetailPage({ id }: Props) {
               </button>
               <Link href={`/messages/new?recipient_id=${load.poster.id}&recipient_name=${encodeURIComponent(load.poster.company_name)}&recipient_role=shipper&load_id=${load.id}`}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#e0d5c8] py-2.5 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">
-                Message shipper
+                Message moving company
               </Link>
             </div>
           )}
@@ -364,7 +364,7 @@ export default function CarrierLoadDetailPage({ id }: Props) {
           {bidState === 'countered' && (
             <div className="space-y-4">
               <div className="rounded-xl border border-[#f0c896] bg-[#fffbf5] p-4">
-                <p className="text-xs font-semibold uppercase tracking-[1px] text-[#d93506]">Shipper countered</p>
+                <p className="text-xs font-semibold uppercase tracking-[1px] text-[#d93506]">Moving company countered</p>
                 <p className="mt-1 text-2xl font-bold text-neutral-900">${counterAmount?.toLocaleString()}</p>
                 <p className="mt-1 text-xs text-[#7a4a1a]">Your original bid: ${myAmount.toLocaleString()}</p>
               </div>

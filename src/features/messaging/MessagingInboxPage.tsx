@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { getInbox } from './api/messagingAPI';
 import type { ConversationSummary } from './api/messagingAPI';
 import { ApiError } from '@/lib/api/client';
+import { ROLE_LABELS } from '@/lib/roles';
 
 type Tab = 'direct' | 'community';
 
@@ -17,9 +18,6 @@ const JOB_STATUS_STYLES: Record<string, { bg: string; text: string }> = {
   active:    { bg: '#e0f2fe', text: '#0369a1' },
 };
 
-const ROLE_LABELS: Record<string, string> = {
-  shipper: 'Shipper', broker: 'Broker', carrier: 'Carrier',
-};
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -168,7 +166,7 @@ function CommunityTab() {
       <span className="mb-4 text-4xl" aria-hidden="true">💬</span>
       <h2 className="text-base font-semibold text-neutral-800">Community Chat</h2>
       <p className="mt-1 max-w-xs text-sm text-neutral-500">
-        One industry-wide chat for shippers, brokers, and carriers. Share loads, ask questions, and stay connected.
+        One industry-wide chat for moving companies, carriers, and household goods brokers. Share loads, ask questions, and stay connected.
       </p>
       <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
         <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">

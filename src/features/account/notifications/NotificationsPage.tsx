@@ -17,7 +17,7 @@ const GROUPS: { label: string; items: { key: NotificationType; label: string; de
     label: 'Marketplace activity',
     items: [
       { key: 'bid_placed', label: 'New bid received', description: 'When a carrier places a bid on your load.' },
-      { key: 'bid_countered', label: 'Counteroffer', description: 'When a shipper or broker counters your bid.' },
+      { key: 'bid_countered', label: 'Counteroffer', description: 'When a moving company or household goods broker counters your bid.' },
       { key: 'counter_accepted', label: 'Counteroffer accepted', description: 'When a carrier accepts your counteroffer.' },
       { key: 'bid_accepted', label: 'Bid accepted', description: 'When your bid wins a load.' },
       { key: 'bid_rejected', label: 'Bid not selected', description: 'When your bid is declined or another carrier is chosen.' },
