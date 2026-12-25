@@ -35,6 +35,8 @@ export interface LoginTokenData {
 export interface EmailVerifiedData {
   verified: boolean;
   company_id: string;
+  tier?: UserTier;
+  verification_status?: VerificationStatus;
 }
 
 // Returned by /otp/verify/ when purpose === 'password_reset'
@@ -57,6 +59,8 @@ export interface MeResponse {
     email: string;
     role: UserRole;
     tier: UserTier;
+    /** The plan whose features this account can use now: its plan once verified, otherwise Free. */
+    access_tier?: UserTier;
     verification_status: VerificationStatus;
     name: string;
     has_seen_onboarding: boolean;

@@ -1,8 +1,9 @@
 'use client';
 
-// Shows paid-only pages (Marketplace, Messages) in a locked state for Free-tier users:
-// an upgrade prompt on top, then a blurred, non-interactive preview of the page below it.
-// Paid tiers see the real page (children).
+// Shows paid-only pages (Marketplace, Messages) in a locked state unless the account can use them:
+// an upgrade (or "awaiting payment") prompt on top, then a blurred, non-interactive preview below.
+// Access follows the account's *access tier*: its chosen plan once an admin has verified it
+// (after payment), otherwise Free.
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -13,18 +14,34 @@ import type { UserTier } from '@/lib/types/auth';
 
 export type LockedFeature = 'marketplace' | 'messages';
 
-const LOCKED_TIERS: UserTier[] = ['bulletin_board'];
+// Plans that unlock each feature (Marketplace is Tier 2 only; private messaging is Tier 1B+)
+const ALLOWED_TIERS: Record<LockedFeature, UserTier[]> = {
+  marketplace: ['full_marketplace'],
+  messages: ['bulletin_plus', 'full_marketplace'],
+};
+
+const PLAN_NAMES: Record<UserTier, string> = {
+  bulletin_board: 'Free',
+  bulletin_plus: 'Bulletin Plus',
+  full_marketplace: 'Marketplace',
+};
+
+// Older API responses have no access_tier: derive it the same way the server does
+function accessTierOf(me: { tier: UserTier; access_tier?: UserTier; verification_status: string }): UserTier {
+  if (me.access_tier) return me.access_tier;
+  return me.verification_status === 'verified' ? me.tier : 'bulletin_board';
+}
 
 const COPY: Record<LockedFeature, { badge: string; title: string; body: string }> = {
   marketplace: {
     badge: 'MARKETPLACE · LOCKED',
     title: 'Unlock the Marketplace',
-    body: 'Post loads with pricing, receive bids and counteroffers, and lock in bookings with a Job ID. Upgrade your Free account to get access.',
+    body: 'Post loads with pricing, receive bids and counteroffers, and lock in bookings with a Job ID. Upgrade your plan to get access.',
   },
   messages: {
     badge: 'MESSAGES · LOCKED',
     title: 'Unlock private messaging',
-    body: 'Chat one-on-one with verified moving companies, carriers and household goods brokers, with every conversation tied to its job. Upgrade your Free account to get access.',
+    body: 'Chat one-on-one with verified moving companies, carriers and household goods brokers, with every conversation tied to its job. Upgrade your plan to get access.',
   },
 };
 
@@ -36,12 +53,21 @@ const PLANS = [
 export function TierGate({ feature, children }: { feature: LockedFeature; children: React.ReactNode }) {
   const router = useRouter();
   const [state, setState] = useState<'loading' | 'locked' | 'open'>('loading');
+  // Set when the account chose a plan that covers this feature but isn't verified yet
+  const [awaitingPlan, setAwaitingPlan] = useState<UserTier | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     getMe()
       .then((res) => {
-        if (!cancelled) setState(LOCKED_TIERS.includes(res.data.tier) ? 'locked' : 'open');
+        if (cancelled) return;
+        const allowed = ALLOWED_TIERS[feature];
+        if (allowed.includes(accessTierOf(res.data))) {
+          setState('open');
+          return;
+        }
+        setAwaitingPlan(allowed.includes(res.data.tier) ? res.data.tier : null);
+        setState('locked');
       })
       .catch((err) => {
         if (err instanceof ApiError && err.status === 401) {
@@ -54,7 +80,7 @@ export function TierGate({ feature, children }: { feature: LockedFeature; childr
     return () => {
       cancelled = true;
     };
-  }, [router]);
+  }, [router, feature]);
 
   if (state === 'loading') {
     return (
@@ -68,6 +94,7 @@ export function TierGate({ feature, children }: { feature: LockedFeature; childr
   if (state === 'open') return <>{children}</>;
 
   const copy = COPY[feature];
+  const awaiting = awaitingPlan !== null;
 
   return (
     <div className="page-container py-10">
@@ -77,21 +104,25 @@ export function TierGate({ feature, children }: { feature: LockedFeature; childr
           <div className="max-w-xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#e8c99a] bg-[#fffbf5] px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[1.5px] text-[#d93506]">
               <span aria-hidden="true">🔒</span>
-              {copy.badge}
+              {awaiting ? 'AWAITING PAYMENT' : copy.badge}
             </span>
             <h1
               className="mt-4 text-[clamp(24px,3vw,32px)] font-normal leading-tight text-neutral-900"
               style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
             >
-              {copy.title}
+              {awaitingPlan ? `Your ${PLAN_NAMES[awaitingPlan]} plan is almost ready` : copy.title}
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-500">{copy.body}</p>
+            <p className="mt-2 text-sm leading-relaxed text-neutral-500">
+              {awaiting
+                ? 'The FullTrailerLoad team will contact you to complete the payment process. Once your payment is completed and your account is verified, this page unlocks automatically. Until then you can use all Free features, such as the Bulletin Board and Community Chat.'
+                : copy.body}
+            </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <Link
-                href="/subscription"
+                href={awaiting ? '/contact' : '/subscription'}
                 className="rounded-xl bg-[#fc3f07] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
               >
-                Upgrade my account →
+                {awaiting ? 'Contact our team →' : 'Upgrade my account →'}
               </Link>
               <Link href="/pricing" className="text-sm font-medium text-neutral-500 underline underline-offset-2 hover:text-neutral-700">
                 Compare plans
@@ -125,7 +156,7 @@ export function TierGate({ feature, children }: { feature: LockedFeature; childr
         </div>
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-transparent via-transparent to-[#fdf6ee]/60">
           <div className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-neutral-600 shadow-md">
-            <span aria-hidden="true">🔒</span> Preview — upgrade to unlock
+            <span aria-hidden="true">🔒</span> {awaiting ? 'Preview — unlocks once verified' : 'Preview — upgrade to unlock'}
           </div>
         </div>
       </div>

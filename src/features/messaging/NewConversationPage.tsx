@@ -42,7 +42,7 @@ export default function NewConversationPage() {
   // Guard — if no recipient was provided the URL is malformed
   if (!recipientId) {
     return (
-      <div className="mx-auto max-w-[560px] px-6 py-16 text-center">
+      <div className="page-container py-16 text-center">
         <p className="text-base font-semibold text-neutral-700">Missing recipient</p>
         <p className="mt-1 text-sm text-neutral-400">This link is missing a recipient. Go back and try again.</p>
         <Link href="/messages" className="mt-5 inline-block text-sm font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">
@@ -75,7 +75,7 @@ export default function NewConversationPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[600px] px-6 py-10">
+    <div className="page-container py-10">
 
       {/* Back */}
       <Link href="/messages" className="mb-6 flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-600 transition-colors">

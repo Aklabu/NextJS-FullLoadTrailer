@@ -1,4 +1,5 @@
 import { ConversationPage } from '@/features/messaging';
+import { TierGate } from '@/components/TierGate';
 
 export const metadata = {
   title: 'Conversation — FullTrailerLoad',
@@ -6,5 +7,9 @@ export const metadata = {
 
 export default async function ConversationRoute({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <ConversationPage conversationId={id} />;
+  return (
+    <TierGate feature="messages">
+      <ConversationPage conversationId={id} />
+    </TierGate>
+  );
 }

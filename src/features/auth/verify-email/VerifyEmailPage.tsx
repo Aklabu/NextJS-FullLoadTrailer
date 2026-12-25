@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { verifyOtp, resendVerification, type EmailVerifiedData } from '@/features/auth/api/authApi';
 import { ApiError } from '@/lib/api/client';
 
-type PageState = 'idle' | 'loading' | 'error' | 'success';
+type PageState = 'idle' | 'loading' | 'error' | 'success' | 'paid-pending';
 
 function Spinner() {
   return (
@@ -67,6 +67,13 @@ export default function VerifyEmailPage() {
       // Verify the account was activated
       const data = res.data as EmailVerifiedData;
       if (data?.verified) {
+        // Paid plans (Bulletin Plus / Marketplace) wait for payment + admin verification:
+        // show the confirmation and stay here instead of redirecting.
+        const isPaid = data.tier === 'bulletin_plus' || data.tier === 'full_marketplace';
+        if (isPaid && data.verification_status !== 'verified') {
+          setPageState('paid-pending');
+          return;
+        }
         setPageState('success');
         // Brief success moment, then send to verify-status
         setTimeout(() => router.push('/auth/verify-status'), 1200);
@@ -104,7 +111,8 @@ export default function VerifyEmailPage() {
   }
 
   const isLoading = pageState === 'loading';
-  const isSuccess = pageState === 'success';
+  const isPaidPending = pageState === 'paid-pending';
+  const isSuccess = pageState === 'success' || isPaidPending;
 
   return (
     <div
@@ -131,28 +139,63 @@ export default function VerifyEmailPage() {
         <div className="mb-8">
           <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#e8c99a] bg-white/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[1.5px] text-[#d93506]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#fc3f07]" />
-            VERIFY YOUR EMAIL
+            {isPaidPending ? 'ACCOUNT CREATED' : 'VERIFY YOUR EMAIL'}
           </span>
           <h1
             className="mt-3 text-[clamp(24px,4vw,34px)] font-normal leading-tight text-neutral-900"
             style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
           >
-            Check your inbox
+            {isPaidPending ? 'Email verified' : 'Check your inbox'}
           </h1>
-          <p className="mt-2 text-sm text-neutral-500">
-            We sent a 6-digit code to{' '}
-            <span className="font-semibold text-neutral-700">
-              {email || 'your email address'}
-            </span>
-            . Enter it below to activate your account.
-          </p>
+          {!isPaidPending && (
+            <p className="mt-2 text-sm text-neutral-500">
+              We sent a 6-digit code to{' '}
+              <span className="font-semibold text-neutral-700">
+                {email || 'your email address'}
+              </span>
+              . Enter it below to activate your account.
+            </p>
+          )}
         </div>
 
         {/* Card */}
         <div className="rounded-2xl border border-[#e8e0d6] bg-white p-7 shadow-sm">
 
+          {/* Paid plan — account created, waiting on payment + admin verification */}
+          {isPaidPending && (
+            <div className="flex flex-col items-center gap-5 py-2 text-center" role="status">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-emerald-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-lg font-semibold text-neutral-900" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>
+                  Account created
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-neutral-600">
+                  Your account has been successfully created! The FullTrailerLoad team will contact you to complete the
+                  payment process. Once your payment is completed and your account is verified by our team, you will be
+                  able to log in successfully.
+                </p>
+              </div>
+              <ol className="w-full space-y-2 rounded-xl border border-[#f0c896] bg-[#fff8f1] p-4 text-left text-sm text-neutral-700">
+                <li className="flex gap-2.5"><span aria-hidden="true">📞</span> Our team contacts you</li>
+                <li className="flex gap-2.5"><span aria-hidden="true">💳</span> You complete the payment</li>
+                <li className="flex gap-2.5"><span aria-hidden="true">✅</span> We verify your account and email you</li>
+              </ol>
+              <Link
+                href="/"
+                className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
+                style={{ background: '#fc3f07' }}
+              >
+                Back to homepage
+              </Link>
+            </div>
+          )}
+
           {/* Success state */}
-          {isSuccess && (
+          {isSuccess && !isPaidPending && (
             <div className="flex flex-col items-center gap-4 py-4 text-center">
               <div
                 className="flex h-14 w-14 items-center justify-center rounded-full"

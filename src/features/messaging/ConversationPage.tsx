@@ -238,7 +238,7 @@ export default function ConversationPage({ conversationId }: Props) {
   const wsStyle = WS_STATUS_STYLES[wsStatus];
 
   return (
-    <div className="mx-auto flex max-w-[800px] flex-col px-6 py-8" style={{ height: 'calc(100vh - 120px)', minHeight: 600 }}>
+    <div className="page-container flex flex-col py-8" style={{ height: 'calc(100vh - 120px)', minHeight: 600 }}>
 
       {/* Back */}
       <Link href="/messages" className="mb-4 flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-600 transition-colors shrink-0">
