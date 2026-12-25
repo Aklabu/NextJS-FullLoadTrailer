@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { PostType, EquipmentType } from './types';
 import { EQUIPMENT_LABELS } from './types';
+import DatePicker from '@/components/DatePicker';
 
 interface FormFields {
   postType: PostType;
@@ -52,15 +53,20 @@ function InputField({
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-neutral-700">
         {label}{required && <span className="ml-0.5 text-red-500" aria-hidden="true">*</span>}
       </label>
-      <input
-        id={id} type={type} value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        aria-invalid={!!error}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className="w-full rounded-xl border bg-white px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors focus:ring-2 focus:ring-[#fc3f07]/20"
-        style={{ borderColor: error ? '#ef4444' : '#e0d5c8' }}
-      />
+      {type === 'date' ? (
+        <DatePicker id={id} value={value} onChange={onChange} invalid={!!error}
+          className="w-full rounded-xl border border-[#e0d5c8] bg-white px-4 py-3 text-sm" />
+      ) : (
+        <input
+          id={id} type={type} value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className="w-full rounded-xl border bg-white px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors focus:ring-2 focus:ring-[#fc3f07]/20"
+          style={{ borderColor: error ? '#ef4444' : '#e0d5c8' }}
+        />
+      )}
       {error && <p id={`${id}-error`} className="mt-1.5 text-xs text-red-500" role="alert">{error}</p>}
     </div>
   );

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import VerificationBadge from '@/components/VerificationBadge';
 import type { BoardPost, BoardFilters, EquipmentType } from './types';
 import { EQUIPMENT_LABELS, POST_TYPE_LABELS } from './types';
+import DatePicker from '@/components/DatePicker';
 
 // Stub data — replace with GET /api/board/posts/
 const MOCK_POSTS: BoardPost[] = [
@@ -123,21 +124,15 @@ function FilterBar({
         {/* Date from */}
         <div>
           <label htmlFor="filter-from" className="mb-1 block text-xs font-medium text-neutral-500">Pickup from</label>
-          <input
-            id="filter-from" type="date" value={filters.dateFrom}
-            onChange={(e) => onChange('dateFrom', e.target.value)}
-            className="w-full rounded-xl border border-[#e0d5c8] bg-[#fafaf8] px-3.5 py-2.5 text-sm text-neutral-900 outline-none transition-colors focus:border-[#fc3f07]"
-          />
+          <DatePicker id="filter-from" value={filters.dateFrom} onChange={(v) => onChange('dateFrom', v)} placeholder="Any date"
+            className="w-full rounded-xl border border-[#e0d5c8] bg-[#fafaf8] px-3.5 py-2.5 text-sm" />
         </div>
 
         {/* Date to */}
         <div>
           <label htmlFor="filter-to" className="mb-1 block text-xs font-medium text-neutral-500">Pickup to</label>
-          <input
-            id="filter-to" type="date" value={filters.dateTo}
-            onChange={(e) => onChange('dateTo', e.target.value)}
-            className="w-full rounded-xl border border-[#e0d5c8] bg-[#fafaf8] px-3.5 py-2.5 text-sm text-neutral-900 outline-none transition-colors focus:border-[#fc3f07]"
-          />
+          <DatePicker id="filter-to" value={filters.dateTo} onChange={(v) => onChange('dateTo', v)} placeholder="Any date"
+            className="w-full rounded-xl border border-[#e0d5c8] bg-[#fafaf8] px-3.5 py-2.5 text-sm" />
         </div>
 
         {/* Post type */}

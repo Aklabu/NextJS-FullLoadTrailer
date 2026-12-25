@@ -9,6 +9,7 @@ import { EQUIPMENT_OPTIONS } from '@/lib/equipmentOptions';
 import { browseLoads, type BrowseLoadItem } from '@/features/marketplace/api/biddingApi';
 import { ApiError } from '@/lib/api/client';
 import CarrierSubNav from './CarrierSubNav';
+import DatePicker from '@/components/DatePicker';
 
 interface Filters {
   origin: string;
@@ -51,9 +52,11 @@ function FilterBar({ filters, onChange, onReset }: { filters: Filters; onChange:
             {EQUIPMENT_OPTIONS.map((o) => <option key={o}>{o}</option>)}
           </select></div>
         <div><label className="mb-1 block text-xs font-medium text-neutral-500">Pickup from</label>
-          <input type="date" value={filters.dateFrom} onChange={(e) => onChange('dateFrom', e.target.value)} className={inputCls} /></div>
+          <DatePicker value={filters.dateFrom} onChange={(v) => onChange('dateFrom', v)} placeholder="Any date" aria-label="Pickup from"
+            className="w-full rounded-xl border border-[#e0d5c8] bg-[#fafaf8] px-3.5 py-2.5 text-sm" /></div>
         <div><label className="mb-1 block text-xs font-medium text-neutral-500">Pickup to</label>
-          <input type="date" value={filters.dateTo} onChange={(e) => onChange('dateTo', e.target.value)} className={inputCls} /></div>
+          <DatePicker value={filters.dateTo} onChange={(v) => onChange('dateTo', v)} placeholder="Any date" aria-label="Pickup to"
+            className="w-full rounded-xl border border-[#e0d5c8] bg-[#fafaf8] px-3.5 py-2.5 text-sm" /></div>
         <div className="grid grid-cols-2 gap-2">
           <div><label className="mb-1 block text-xs font-medium text-neutral-500">Min cu ft</label>
             <input type="number" value={filters.minCuft} onChange={(e) => onChange('minCuft', e.target.value)} placeholder="0" className={inputCls} /></div>

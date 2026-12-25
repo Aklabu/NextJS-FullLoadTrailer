@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { EQUIPMENT_OPTIONS } from '@/lib/equipmentOptions';
 import { postCapacity, patchCapacity } from '@/features/marketplace/api/capacityBoardApi';
 import { apiFetch, ApiError } from '@/lib/api/client';
+import DatePicker from '@/components/DatePicker';
 
 interface CapacityForm {
   origin: string;
@@ -42,10 +43,15 @@ function Field({ id, label, value, onChange, error, type = 'text', placeholder, 
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-neutral-700">
         {label}{required && <span className="ml-0.5 text-red-500" aria-hidden="true">*</span>}
       </label>
-      <input id={id} type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        aria-invalid={!!error}
-        className="w-full rounded-xl border bg-white px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors focus:ring-2 focus:ring-[#fc3f07]/20"
-        style={{ borderColor: error ? '#ef4444' : '#e0d5c8' }} />
+      {type === 'date' ? (
+        <DatePicker id={id} value={value} onChange={onChange} invalid={!!error}
+          className="w-full rounded-xl border border-[#e0d5c8] bg-white px-4 py-3 text-sm" />
+      ) : (
+        <input id={id} type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
+          aria-invalid={!!error}
+          className="w-full rounded-xl border bg-white px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors focus:ring-2 focus:ring-[#fc3f07]/20"
+          style={{ borderColor: error ? '#ef4444' : '#e0d5c8' }} />
+      )}
       {error && <p className="mt-1.5 text-xs text-red-500" role="alert">{error}</p>}
     </div>
   );
@@ -260,12 +266,13 @@ export default function PostCapacityPage() {
 
 function SectionCard({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-[#e8e0d6] bg-white p-6 shadow-sm">
+    <div className="flex flex-col rounded-2xl border border-[#e8e0d6] bg-white p-6 shadow-sm">
       <div className="mb-5">
         <h2 className="text-base font-semibold text-neutral-800" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>{title}</h2>
         {subtitle && <p className="mt-0.5 text-xs text-neutral-400">{subtitle}</p>}
       </div>
-      {children}
+      {/* mt-auto: fields line up across cards in the same row even if one subtitle wraps */}
+      <div className="mt-auto">{children}</div>
     </div>
   );
 }
