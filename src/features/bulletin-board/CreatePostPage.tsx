@@ -156,7 +156,7 @@ export default function CreatePostPage() {
           Create a post
         </h1>
         <p className="mt-1 text-sm text-neutral-500">
-          Share your available load or trailer capacity with the community.
+          Share your available load or available truck with the community.
         </p>
       </div>
 
@@ -198,7 +198,7 @@ export default function CreatePostPage() {
                     {type === 'load_available' ? '📦' : '🚚'}
                   </span>
                   <span className="text-sm font-semibold text-neutral-800">
-                    {type === 'load_available' ? 'Load Available' : 'Capacity Available'}
+                    {type === 'load_available' ? 'Load Available' : 'Truck Available'}
                   </span>
                   <span className="mt-0.5 text-xs text-neutral-400">
                     {type === 'load_available' ? 'I have a move to cover' : 'I have trailer space'}
@@ -261,7 +261,7 @@ export default function CreatePostPage() {
               value={fields.description}
               onChange={(e) => setField('description', e.target.value)}
               rows={4}
-              placeholder="Briefly describe the load or capacity. Do not include full addresses or detailed inventory."
+              placeholder="Briefly describe the load or truck. Do not include full addresses or detailed inventory."
               aria-invalid={!!errors.description}
               aria-describedby={errors.description ? 'description-error' : 'description-hint'}
               className="w-full resize-none rounded-xl border bg-white px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors focus:ring-2 focus:ring-[#fc3f07]/20"
@@ -282,7 +282,7 @@ export default function CreatePostPage() {
         <div className="overflow-hidden rounded-2xl border border-[#e8e0d6] bg-white shadow-sm">
           <div className="px-5 py-4" style={{ background: 'rgb(7,25,36)' }}>
             <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-white/50">
-              {fields.postType === 'load_available' ? 'Load available' : 'Capacity available'}
+              {fields.postType === 'load_available' ? 'Load available' : 'Truck available'}
             </p>
             <p className="mt-1.5 text-base font-semibold text-white">
               {fields.origin.trim() || 'Origin'} <span className="text-[#ff7a45]">→</span> {fields.destination.trim() || 'Destination'}

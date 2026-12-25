@@ -4,6 +4,8 @@ export interface NavItem {
   label: string;
   href: string;
   roles?: UserRole[];
+  // opens another website in a new tab
+  external?: boolean;
 }
 
 // Logged-out centre links
@@ -33,7 +35,7 @@ export const profileDropdownItems: NavItem[] = [
 
 // Footer links
 export const footerLinks: NavItem[] = [
-  { label: 'Track Shipment', href: '/tracking' },
+  { label: 'Make Payment', href: 'https://secure.cardknox.com/fulltrailerloadcom', external: true },
   { label: 'Contact', href: '/contact' },
   { label: 'Terms & Conditions', href: '/terms' },
   { label: 'Privacy Policy', href: '/privacy' },

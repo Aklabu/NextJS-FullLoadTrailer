@@ -5,7 +5,7 @@ const phases = [
     icon: '📡',
     title: 'Post & Broadcast',
     description:
-      "Moving companies and brokers post household goods jobs with origin, destination, cubic footage, and move date — or broadcast instant Tier 1 bulletin notices to find available capacity fast.",
+      "Moving companies and brokers post household goods jobs with origin, destination, cubic footage, and move date — or broadcast instant Tier 1 bulletin notices to find available trucks fast.",
     footerLeft: '✅ Real-Time Availability Notifications',
     badge: 'AUTO ACTIVE',
     badgeStyle: { background: '#dff1e4', color: '#3f8f5f' },

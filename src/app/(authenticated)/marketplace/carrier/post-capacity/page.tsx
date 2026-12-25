@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { PostCapacityPage } from '@/features/marketplace/carrier';
 
 export const metadata = {
-  title: 'Post Capacity — FullTrailerLoad',
+  title: 'Post a Truck — FullTrailerLoad',
   description: 'Advertise your available trailer space to moving companies and household goods brokers.',
 };
 

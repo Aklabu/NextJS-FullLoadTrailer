@@ -43,7 +43,7 @@ export default function TiersSection() {
             <ul className="mb-8 mt-6 flex-1 space-y-3">
               {[
                 'Limited listings and access',
-                'Basic load and capacity announcements',
+                'Basic load and truck announcements',
                 'Browse opportunities',
                 'Entry point to the community',
               ].map((f) => (
@@ -77,7 +77,7 @@ export default function TiersSection() {
               {[
                 'Higher listing and browsing limits',
                 'More opportunities to connect',
-                'Post both loads and available capacity',
+                'Post both loads and available trucks',
                 'Priority placement',
               ].map((f) => (
                 <li key={f} className="flex items-start gap-2.5 text-sm text-white/80">

@@ -19,7 +19,7 @@ const roles = [
     color: '#fc3f07',
     isHighlighted: true,
     items: [
-      'Post available trailer capacity',
+      'Post available trucks',
       'Find and book loads',
       'Coordinate with moving companies and brokers',
       'Manage driver and job updates',

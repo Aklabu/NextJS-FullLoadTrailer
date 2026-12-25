@@ -29,7 +29,7 @@ const faqs = [
       </svg>
     ),
     q: 'Can I use the platform for partial moves or shared truck space?',
-    a: 'While FullTrailerLoad is designed primarily for full truck household goods moves, Tier 1 bulletin postings permit capacity-sharing announcements (e.g., partial truck space or available return capacity) when specified in the cubic footage fields.',
+    a: 'While FullTrailerLoad is designed primarily for full truck household goods moves, Tier 1 bulletin postings permit truck-sharing announcements (e.g., partial truck space or available return trucks) when specified in the cubic footage fields.',
   },
   {
     icon: (

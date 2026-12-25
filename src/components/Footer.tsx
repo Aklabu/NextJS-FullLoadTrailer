@@ -47,13 +47,25 @@ export default function Footer({ isLoggedIn = false }: FooterProps) {
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {footerLinks.map((link) => (
               <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="text-sm font-medium transition-colors hover:text-white"
-                  style={{ color: 'rgba(255,255,255,0.8)' }}
-                >
-                  {link.label}
-                </Link>
+                {link.external ? (
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm font-medium transition-colors hover:text-white"
+                    style={{ color: 'rgba(255,255,255,0.8)' }}
+                  >
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link
+                    href={link.href}
+                    className="text-sm font-medium transition-colors hover:text-white"
+                    style={{ color: 'rgba(255,255,255,0.8)' }}
+                  >
+                    {link.label}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

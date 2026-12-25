@@ -148,7 +148,7 @@ export default function CapacityOffersPage({ id }: Props) {
         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path fillRule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z" clipRule="evenodd" />
         </svg>
-        My Capacity Postings
+        My Truck Postings
       </Link>
 
       <div className="mb-6">
@@ -160,7 +160,7 @@ export default function CapacityOffersPage({ id }: Props) {
           Offers received
         </h1>
         <p className="mt-1 text-sm text-neutral-500">
-          Moving companies and household goods brokers interested in your capacity on this route.
+          Moving companies and household goods brokers interested in your truck on this route.
         </p>
       </div>
 
@@ -207,7 +207,7 @@ export default function CapacityOffersPage({ id }: Props) {
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#e0d5c8] bg-white py-16 text-center">
               <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl text-2xl" style={{ background: '#f3ede4' }} aria-hidden="true">📬</div>
               <p className="text-base font-medium text-neutral-700">No offers yet</p>
-              <p className="mt-1 text-sm text-neutral-400">Moving companies and household goods brokers can reach out about this capacity posting.</p>
+              <p className="mt-1 text-sm text-neutral-400">Moving companies and household goods brokers can reach out about this truck posting.</p>
             </div>
           ) : (
             <div className="space-y-4">

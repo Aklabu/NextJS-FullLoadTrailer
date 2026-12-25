@@ -11,8 +11,8 @@ const methods = [
   },
   {
     label: 'Email Us',
-    description: 'FTLelelc@gmail.com',
-    href: 'mailto:FTLelelc@gmail.com',
+    description: 'Info@Fulltrailerload.com',
+    href: 'mailto:Info@Fulltrailerload.com',
     icon: (
       <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
         <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />

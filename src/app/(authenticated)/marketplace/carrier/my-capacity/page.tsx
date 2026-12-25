@@ -1,8 +1,8 @@
 import { MyCapacityPostingsPage } from '@/features/marketplace/carrier';
 
 export const metadata = {
-  title: 'My Capacity Postings — FullTrailerLoad',
-  description: 'Manage your active and past trailer capacity listings.',
+  title: 'My Truck Postings — FullTrailerLoad',
+  description: 'Manage your active and past truck listings.',
 };
 
 export default function MyCapacityRoute() {

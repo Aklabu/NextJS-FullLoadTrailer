@@ -89,7 +89,7 @@ export const roleConfigs: Record<UserRole, RoleConfig> = {
         variant: 'secondary',
       },
       {
-        label: 'Post Capacity',
+        label: 'Post a Truck',
         description: 'Advertise available space',
         href: '/marketplace/carrier/post-capacity',
         icon: '🚚',

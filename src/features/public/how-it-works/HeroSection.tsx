@@ -49,7 +49,7 @@ export default function HeroSection() {
           fontSize: 16,
         }}
       >
-        Whether you are coordinating household goods moves or listing available truck capacity, use our platform to post household goods jobs, find available capacity, compare bids, and coordinate moves.
+        Whether you are coordinating household goods moves or listing available trucks, use our platform to post household goods jobs, find available trucks, compare bids, and coordinate moves.
       </p>
 
       {/* Role pills */}

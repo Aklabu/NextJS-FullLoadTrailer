@@ -1,8 +1,8 @@
 import { CapacityOffersPage } from '@/features/marketplace/carrier';
 
 export const metadata = {
-  title: 'Capacity Offers — FullTrailerLoad',
-  description: 'View offers from moving companies and household goods brokers interested in your capacity posting.',
+  title: 'Truck Offers — FullTrailerLoad',
+  description: 'View offers from moving companies and household goods brokers interested in your truck posting.',
 };
 
 interface Props {

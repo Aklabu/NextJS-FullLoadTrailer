@@ -20,7 +20,7 @@ const demandSteps = [
 const supplySteps = [
   {
     title: 'Discover Verified Household Goods Jobs',
-    body: 'Filter available moves by origin, destination, cubic footage, move date, and truck type — and bid directly on jobs that fit your schedule and capacity.',
+    body: 'Filter available moves by origin, destination, cubic footage, move date, and truck type — and bid directly on jobs that fit your schedule and trucks.',
   },
   {
     title: 'Direct Transparent Bidding',

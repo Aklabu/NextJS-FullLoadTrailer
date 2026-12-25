@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 const LINKS = [
   { label: 'Browse Loads', href: '/marketplace/carrier/loads' },
   { label: 'My Bids', href: '/marketplace/carrier/my-bids' },
-  { label: 'My Capacity', href: '/marketplace/carrier/my-capacity' },
+  { label: 'My Trucks', href: '/marketplace/carrier/my-capacity' },
 ];
 
 export default function CarrierSubNav() {

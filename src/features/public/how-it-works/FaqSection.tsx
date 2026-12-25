@@ -5,7 +5,7 @@ import { useState } from 'react';
 const faqs = [
   'How does carrier information verification work before a bid is accepted?',
   'What is the difference between a Tier 1 bulletin posting and a Tier 2 marketplace bid?',
-  "Can owner-operators post return capacity before arriving at their destination?",
+  "Can owner-operators post return trucks before arriving at their destination?",
   'What happens when a counteroffer is accepted?',
   'How does job-linked messaging work?',
 ];
@@ -13,7 +13,7 @@ const faqs = [
 const answers = [
   "When a carrier submits a bid, the platform provides access to carrier information including USDOT number, insurance status, and safety ratings to help you make informed decisions.",
   "A Tier 1 post is an informal community listing with no formal bidding process — contact details are revealed directly for offline negotiation. A Tier 2 bid is a structured marketplace offer with counteroffer rounds, recorded acceptance, and an auto-generated job confirmation with a unique job ID.",
-  "Yes. Carriers can post reverse capacity listings advertising their scheduled empty return route, available cubic footage, and date window. Verified shippers and brokers can then reach out to fill that space before the truck even arrives at the dropoff.",
+  "Yes. Carriers can post reverse truck listings advertising their scheduled empty return route, available cubic footage, and date window. Verified shippers and brokers can then reach out to fill that space before the truck even arrives at the dropoff.",
   "Once a counteroffer is accepted by either party, the platform generates a timestamped acceptance record and creates a job confirmation with the agreed rate and a unique job number. Users should consult with legal counsel regarding the enforceability of these confirmations under applicable transport law.",
   "All pre- and post-booking communication is routed through a job-scoped message thread tied to the specific load and job ID. This helps keep conversations organized and reduces the risk of miscommunication.",
 ];

@@ -26,7 +26,7 @@ function BulletinVisual() {
       <div className="flex flex-col gap-3 w-60">
         {[
           { route: 'Chicago → Detroit', type: 'Load Available', badge: 'Verified' },
-          { route: 'Atlanta → Nashville', type: 'Capacity Available', badge: 'Basic' },
+          { route: 'Atlanta → Nashville', type: 'Truck Available', badge: 'Basic' },
           { route: 'Dallas → Houston', type: 'Load Available', badge: 'Verified' },
         ].map((card) => (
           <div key={card.route} className="flex items-center justify-between rounded-xl border border-[#e8e0d6] bg-white px-4 py-3 shadow-sm">
@@ -164,7 +164,7 @@ function buildSlides(role: UserRole): Slide[] {
       step: 1,
       badge: 'TIER 1 · FREE',
       headline: 'The Bulletin Board',
-      body: 'Start by posting or browsing informal move listings. No pricing, no contracts — just verified peers connecting on available loads and capacity. Perfect for getting familiar with the network.',
+      body: 'Start by posting or browsing informal move listings. No pricing, no contracts — just verified peers connecting on available loads and trucks. Perfect for getting familiar with the network.',
       visual: <BulletinVisual />,
       tip: 'Basic verification gets you here. No commitment needed.',
     },
@@ -189,8 +189,8 @@ function buildSlides(role: UserRole): Slide[] {
       badge: "YOU'RE ALL SET",
       headline: isCarrier ? 'Start finding loads' : 'Post your first load',
       body: isCarrier
-        ? 'Browse verified loads matching your route and equipment, place your first bid, or post available trailer capacity for shippers to find you.'
-        : 'Create your first bulletin post to announce available loads or capacity, or jump straight into the marketplace to receive competitive bids.',
+        ? 'Browse verified loads matching your route and equipment, place your first bid, or post available trucks for shippers to find you.'
+        : 'Create your first bulletin post to announce available loads or trucks, or jump straight into the marketplace to receive competitive bids.',
       visual: <CtaVisual role={role} />,
     },
   ];

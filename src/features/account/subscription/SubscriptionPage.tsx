@@ -36,7 +36,7 @@ const TIERS: {
     name: 'Bulletin Plus',
     highlights: [
       'Everything in Free',
-      'Post loads and capacity (higher limits)',
+      'Post loads and trucks (higher limits)',
       'Priority placement',
       'Private messaging',
       'Basic insurance verification (COI)',
@@ -49,7 +49,7 @@ const TIERS: {
     featured: true,
     highlights: [
       'Everything in Bulletin Plus',
-      'Unlimited loads and capacity',
+      'Unlimited loads and trucks',
       'Full DOT / MC and third-party verification',
       'Advanced insurance verification (COI)',
       'Bidding, counteroffers and carrier / mover matching',
@@ -67,7 +67,7 @@ const BREAKDOWN: { group: string; rows: { feature: string; values: [Cell, Cell, 
     rows: [
       { feature: 'Browse opportunities', values: [true, true, true] },
       { feature: 'Community bulletin board', values: [true, true, true] },
-      { feature: 'Post loads and capacity', values: [false, 'Higher limits', 'Unlimited'] },
+      { feature: 'Post loads and trucks', values: [false, 'Higher limits', 'Unlimited'] },
       { feature: 'Search and filter listings', values: [true, true, true] },
       { feature: 'Priority placement', values: [false, true, true] },
       { feature: 'Private messaging', values: [false, true, true] },

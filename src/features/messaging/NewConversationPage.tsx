@@ -14,7 +14,7 @@ function contextLabel(params: URLSearchParams): { icon: string; text: string } |
   const jobId = params.get('job_id');
 
   if (loadId) return { icon: '📦', text: `Re: Load ${jobId ?? loadId}` };
-  if (capacityId) return { icon: '🚚', text: `Re: Capacity posting ${capacityId}` };
+  if (capacityId) return { icon: '🚚', text: `Re: Truck posting ${capacityId}` };
   if (boardPostId) return { icon: '📋', text: `Re: Board post ${boardPostId}` };
   if (jobId) return { icon: '✅', text: `Re: Booking ${jobId}` };
   return null;

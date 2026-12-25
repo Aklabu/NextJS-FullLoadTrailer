@@ -6,7 +6,7 @@ const rows: MatrixRow[] = [
   { type: 'heading', label: '1. COMMUNITY & POSTING' },
   { type: 'row', label: 'Browse opportunities', tier1a: '✓', tier1b: '✓', tier2: '✓' },
   { type: 'row', label: 'Community bulletin board', tier1a: '✓', tier1b: '✓', tier2: '✓' },
-  { type: 'row', label: 'Post loads and capacity', tier1a: '—', tier1b: 'Higher limits', tier2: 'Unlimited' },
+  { type: 'row', label: 'Post loads and trucks', tier1a: '—', tier1b: 'Higher limits', tier2: 'Unlimited' },
   { type: 'row', label: 'Search and filter listings', tier1a: '✓', tier1b: '✓', tier2: '✓' },
   { type: 'row', label: 'Priority placement', tier1a: '—', tier1b: '✓', tier2: '✓' },
   { type: 'row', label: 'Private messaging', tier1a: '—', tier1b: '✓', tier2: '✓' },

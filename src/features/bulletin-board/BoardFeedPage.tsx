@@ -18,7 +18,7 @@ const MOCK_POSTS: BoardPost[] = [
   {
     id: '2', postType: 'truck_trailer_available', origin: 'Atlanta, GA', destination: 'Nashville, TN',
     equipmentType: 'dry_van_side_door', cubicFeet: 800, pickupDate: '2026-09-26',
-    description: 'Return haul capacity available. Flexible on load type.',
+    description: 'Return haul truck available. Flexible on load type.',
     postedAt: '2026-09-19T07:15:00Z',
     poster: { id: 'p2', companyName: 'SouthHaul Carriers', verificationStatus: 'basic' },
   },
@@ -348,7 +348,7 @@ export default function BoardFeedPage() {
             Community Board
           </h1>
           <p className="mt-1 text-sm text-neutral-500">
-            Browse informal load and capacity posts from verified peers.
+            Browse informal load and truck posts from verified peers.
           </p>
         </div>
 

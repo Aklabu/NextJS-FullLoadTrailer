@@ -155,14 +155,14 @@ export default function MyCapacityPostingsPage() {
           <span className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#e8c99a] bg-white px-3.5 py-1 text-[11px] font-bold uppercase tracking-[1.5px] text-[#d93506]">
             <span className="h-1 w-1 rounded-full bg-[#fc3f07]" aria-hidden="true" />CARRIER · MARKETPLACE
           </span>
-          <h1 className="mt-1 text-[clamp(22px,3vw,28px)] font-normal text-neutral-900" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>My Capacity Postings</h1>
-          <p className="mt-1 text-sm text-neutral-500">Manage your available trailer capacity listings.</p>
+          <h1 className="mt-1 text-[clamp(22px,3vw,28px)] font-normal text-neutral-900" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>My Truck Postings</h1>
+          <p className="mt-1 text-sm text-neutral-500">Manage your available truck listings.</p>
         </div>
         <Link href="/marketplace/carrier/post-capacity"
           className="flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
           style={{ background: '#fc3f07' }}>
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" /></svg>
-          Post Capacity
+          Post a Truck
         </Link>
       </div>
 
@@ -180,10 +180,10 @@ export default function MyCapacityPostingsPage() {
       ) : isEmpty ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#e0d5c8] bg-white py-16 text-center">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl text-2xl" style={{ background: '#f3ede4' }} aria-hidden="true">🚚</div>
-          <p className="text-base font-medium text-neutral-700">No capacity postings yet</p>
+          <p className="text-base font-medium text-neutral-700">No trucks posted yet</p>
           <p className="mt-1 text-sm text-neutral-400">Advertise your empty trailer space to attract loads.</p>
           <Link href="/marketplace/carrier/post-capacity" className="mt-5 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]" style={{ background: '#fc3f07' }}>
-            Post capacity →
+            Post a truck →
           </Link>
         </div>
       ) : (
