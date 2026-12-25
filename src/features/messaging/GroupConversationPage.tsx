@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { ROLE_COLORS, ROLE_LABELS } from './groupTypes';
 import { getCommunityHistory, sendCommunityMessage } from './api/groupMessagingAPI';
-import type { CommunityMessage, CommunityAttachment } from './api/groupMessagingAPI';
+import type { CommunityMessage, CommunityAttachment, CommunityRole } from './api/groupMessagingAPI';
 import { createCommunitySocket } from './api/wsMessagingAPI';
 import { confirmMessage, createTempId, hasGap, mergeLatest } from './messageList';
 import type { WsStatus } from './api/wsMessagingAPI';
@@ -125,7 +125,7 @@ function MessageBubble({ message, isMe }: { message: CommunityMessage; isMe: boo
     <div className={`mb-4 flex gap-2.5 ${isMe ? 'flex-row-reverse' : 'flex-row'}`}>
       {!isMe && <Avatar name={message.sender_name} role={message.sender_role} />}
 
-      <div className={`flex max-w-[78%] flex-col gap-1 ${isMe ? 'items-end' : 'items-start'}`}>
+      <div className={`flex max-w-[60%] flex-col gap-1 ${isMe ? 'items-end' : 'items-start'}`}>
         {!isMe && (
           <div className="flex items-baseline gap-2">
             <span className="text-[12px] font-semibold text-neutral-700">{message.sender_name}</span>
@@ -190,10 +190,12 @@ export default function GroupConversationPage() {
 
   // Current user's company name — used for isMe check (same approach as ConversationPage)
   const [currentUserName, setCurrentUserName] = useState<string | null>(null);
+  const [currentUserRole, setCurrentUserRole] = useState<CommunityRole>('carrier');
 
   const [input, setInput] = useState('');
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const [wsStatus, setWsStatus] = useState<WsStatus>('connecting');
 
   const fileRef = useRef<HTMLInputElement>(null);
@@ -215,6 +217,7 @@ export default function GroupConversationPage() {
       setMessages(data.messages);
       setHasMore(data.has_more);
       setCurrentUserName(me.data.name);
+      setCurrentUserRole(me.data.role);
     } catch (err) {
       setLoadError(err instanceof ApiError ? err.message : 'Failed to load community chat.');
     } finally {
@@ -313,7 +316,7 @@ export default function GroupConversationPage() {
       id: tempId,
       sender_id: 'me',
       sender_name: currentUserName ?? 'You',
-      sender_role: 'carrier',
+      sender_role: currentUserRole,
       body: input.trim(),
       attachments: stagedFiles.map((f, i) => ({
         id: `att-${tempId}-${i}`,
@@ -332,6 +335,7 @@ export default function GroupConversationPage() {
     setInput('');
     setStagedFiles([]);
     setSending(true);
+    setSendError(null);
 
     try {
       const confirmed = await sendCommunityMessage({
@@ -340,8 +344,9 @@ export default function GroupConversationPage() {
         attachments: sentFiles.length ? sentFiles : undefined,
       });
       setMessages((prev) => confirmMessage<CommunityMessage>(prev, confirmed, tempId));
-    } catch {
+    } catch (err) {
       setMessages((prev) => prev.map((m) => m.id === tempId ? { ...m, status: 'error' as const } : m));
+      setSendError(err instanceof ApiError ? err.message : 'Failed to send message. Check your connection and try again.');
     } finally {
       setSending(false);
     }
@@ -413,6 +418,16 @@ export default function GroupConversationPage() {
       ) : (
         <div ref={threadRef} className="flex-1 overflow-y-auto rounded-2xl border border-[#e8e0d6] bg-white p-4" aria-live="polite" aria-label="Community chat messages">
 
+          {/* Your account type, shown once and pinned to the top of the chat (not on every message) */}
+          {currentUserName && (
+            <div className="sticky -top-4 z-10 -mx-4 -mt-4 mb-3 flex items-center justify-end gap-2 border-b border-[#f0ece6] bg-white/95 px-4 py-2 backdrop-blur">
+              <span className="text-[11px] text-neutral-400">Posting as</span>
+              <span className="rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white" style={{ background: ROLE_COLORS[currentUserRole] ?? '#6b7280' }}>
+                {ROLE_LABELS[currentUserRole]}
+              </span>
+            </div>
+          )}
+
           {/* Load older messages */}
           {hasMore && (
             <div className="mb-4 flex justify-center">
@@ -456,6 +471,9 @@ export default function GroupConversationPage() {
       )}
 
       {/* Staged file previews */}
+      {sendError && (
+        <p className="mb-2 text-xs text-red-500" role="alert">{sendError}</p>
+      )}
       {stagedFiles.length > 0 && (
         <div className="shrink-0 flex flex-wrap gap-2 px-1 pt-3">
           {stagedFiles.map((f, i) => (

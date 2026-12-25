@@ -312,7 +312,7 @@ export default function ConversationPage({ conversationId }: Props) {
                 const isMe = (currentUserName !== null && m.sender_name === currentUserName) || m.status === 'sending' || m.status === 'error';
                 return (
                   <div key={m.id} className={`mb-4 flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-[75%] ${isMe ? 'items-end' : 'items-start'} flex flex-col gap-1`}>
+                    <div className={`max-w-[60%] ${isMe ? 'items-end' : 'items-start'} flex flex-col gap-1`}>
                       {!isMe && <p className="text-[11px] font-medium text-neutral-500">{m.sender_name}</p>}
                       <div
                         className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${isMe ? 'rounded-tr-sm text-white' : 'rounded-tl-sm border border-[#f0ece6] bg-[#fafaf8] text-neutral-800'}`}
@@ -368,7 +368,7 @@ export default function ConversationPage({ conversationId }: Props) {
         <form onSubmit={handleSend} className="flex items-end gap-2">
           <input type="file" ref={fileRef} multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt"
             className="sr-only" aria-hidden="true"
-            onChange={(e) => { if (e.target.files) setAttachments((p) => [...p, ...Array.from(e.target.files!)]); e.target.value = ''; }} />
+            onChange={(e) => { const picked = Array.from(e.target.files ?? []); setAttachments((p) => [...p, ...picked]); e.target.value = ''; }} />
           <button type="button" onClick={() => fileRef.current?.click()}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#e0d5c8] text-neutral-400 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]"
             aria-label="Attach file">

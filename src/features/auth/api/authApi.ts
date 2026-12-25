@@ -334,3 +334,11 @@ export async function uploadDocument(
 export async function deleteDocument(doc_id: string): Promise<void> {
   await apiFetch(`/api/accounts/me/documents/${doc_id}/`, { method: 'DELETE' });
 }
+
+// POST /api/accounts/me/upgrade-request/ — emails the FTL team; the plan changes only after FTL approves
+export async function requestUpgrade(tier: 'bulletin_plus' | 'full_marketplace'): Promise<void> {
+  await apiFetch('/api/accounts/me/upgrade-request/', {
+    method: 'POST',
+    body: JSON.stringify({ tier }),
+  });
+}

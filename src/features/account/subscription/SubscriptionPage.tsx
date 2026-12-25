@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { getMe } from '@/features/auth/api/authApi';
+import { getMe, requestUpgrade } from '@/features/auth/api/authApi';
 import { ApiError } from '@/lib/api/client';
 import type { UserTier } from '@/lib/types/auth';
 
@@ -123,6 +123,33 @@ export default function SubscriptionPage() {
   const router = useRouter();
   const [currentTier, setCurrentTier] = useState<UserTier | null>(null);
   const [upgradeTarget, setUpgradeTarget] = useState<(typeof TIERS)[number] | null>(null);
+  const [requestState, setRequestState] = useState<'idle' | 'sending' | 'error'>('idle');
+  const [requestError, setRequestError] = useState('');
+  const [requestSent, setRequestSent] = useState(false);
+
+  function closeUpgrade() {
+    if (requestState === 'sending') return;
+    setUpgradeTarget(null);
+    setRequestState('idle');
+    setRequestError('');
+  }
+
+  // Emails the FTL team; the plan (and contract) only follow after FTL reviews the request
+  async function submitUpgrade() {
+    if (!upgradeTarget || upgradeTarget.id === 'bulletin_board') return;
+    setRequestState('sending');
+    setRequestError('');
+    try {
+      await requestUpgrade(upgradeTarget.id);
+      setUpgradeTarget(null);
+      setRequestState('idle');
+      setRequestSent(true);
+      window.scrollTo({ top: 0 });
+    } catch (err) {
+      setRequestState('error');
+      setRequestError(err instanceof ApiError ? err.message : 'Unable to connect. Check your internet and try again.');
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -145,6 +172,44 @@ export default function SubscriptionPage() {
 
   const currentRank = TIERS.findIndex((t) => t.id === currentTier);
   const current = currentRank >= 0 ? TIERS[currentRank] : null;
+
+  // ── Confirmation page after a successful upgrade request ──
+  if (requestSent) {
+    return (
+      <div className="page-container py-16">
+        <div className="mx-auto max-w-[560px] rounded-2xl border border-[#e8e0d6] bg-white p-10 text-center shadow-sm">
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-50" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-green-600" viewBox="0 0 20 20" fill="currentColor">
+              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <h1 className="text-[clamp(24px,3vw,30px)] font-normal leading-tight text-neutral-900" style={SERIF}>
+            Thank You! Your Upgrade Request Has Been Received.
+          </h1>
+          <p className="mt-4 text-sm leading-relaxed text-neutral-600">
+            Our team will review your request and contact you by email within one business day.
+          </p>
+          <p className="mt-3 text-sm font-medium text-neutral-800">Thank you for choosing FullTrailerLoad!</p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Link
+              href="/dashboard"
+              className="rounded-xl px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
+              style={{ background: '#fc3f07' }}
+            >
+              Go to dashboard
+            </Link>
+            <button
+              type="button"
+              onClick={() => setRequestSent(false)}
+              className="rounded-xl border border-[#e0d5c8] bg-white px-6 py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]"
+            >
+              Back to plans
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="page-container space-y-8 py-10">
@@ -367,22 +432,29 @@ export default function SubscriptionPage() {
             <p className="mb-6 text-sm leading-relaxed text-neutral-500">
               Our team will contact you to confirm pricing and complete the upgrade.
             </p>
+            {requestState === 'error' && (
+              <p className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600" role="alert">
+                {requestError}
+              </p>
+            )}
             <div className="flex gap-3">
               <button
                 type="button"
-                onClick={() => setUpgradeTarget(null)}
+                onClick={closeUpgrade}
+                disabled={requestState === 'sending'}
                 className="flex-1 rounded-xl border border-[#e0d5c8] py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]"
               >
                 Cancel
               </button>
-              <Link
-                href={`/contact?subject=${encodeURIComponent(`${upgradeTarget.name} Upgrade`)}`}
-                onClick={() => setUpgradeTarget(null)}
-                className="flex flex-1 items-center justify-center rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
+              <button
+                type="button"
+                onClick={submitUpgrade}
+                disabled={requestState === 'sending'}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:enabled:bg-[#d93506] disabled:cursor-not-allowed disabled:opacity-70"
                 style={{ background: '#fc3f07' }}
               >
-                Request upgrade →
-              </Link>
+                {requestState === 'sending' ? 'Sending…' : 'Request upgrade →'}
+              </button>
             </div>
           </div>
         </div>

@@ -299,7 +299,7 @@ export default function NotificationPanel() {
   ];
 
   return (
-    <div className="flex h-full max-h-[600px] w-screen sm:w-[420px] flex-col rounded-2xl border border-[#e8e0d6] bg-white shadow-xl">
+    <div className="flex h-full max-h-[600px] w-screen sm:w-[420px] flex-col overflow-hidden rounded-2xl border border-[#e8e0d6] bg-white shadow-xl">
       {/* Header */}
       <div className="shrink-0 border-b border-[#e8e0d6] px-3 sm:px-4 py-3">
         <div className="flex items-center justify-between">

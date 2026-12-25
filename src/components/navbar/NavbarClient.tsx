@@ -3,7 +3,6 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import VerificationBadge from '@/components/VerificationBadge';
 import { NotificationBell } from '@/features/notifications';
 import {
   publicNavItems,
@@ -14,6 +13,43 @@ import {
 import type { AuthUser } from '@/lib/types/auth';
 import { logout } from '@/features/auth/api/authApi';
 import { getRefreshToken, clearTokens } from '@/lib/api/tokens';
+import { roleLabel } from '@/lib/roles';
+import { getUnreadCount } from '@/features/messaging/api/messagingAPI';
+
+// Unread direct-message count for the "Messages" link. Refreshes every 20s, when the page
+// changes (e.g. after reading a chat) and when the tab regains focus. Plans without private
+// messaging get an error from the API, which simply shows no number.
+function useUnreadMessages(enabled: boolean): number {
+  const pathname = usePathname();
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    const load = () => {
+      getUnreadCount()
+        .then((n) => { if (!cancelled) setCount(n); })
+        .catch(() => { if (!cancelled) setCount(0); });
+    };
+    load();
+    const timer = setInterval(load, 20000);
+    window.addEventListener('focus', load);
+    return () => { cancelled = true; clearInterval(timer); window.removeEventListener('focus', load); };
+  }, [enabled, pathname]);
+  return enabled ? count : 0;
+}
+
+function CountBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span
+      className="ml-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 align-middle text-[10px] font-bold leading-none text-white"
+      style={{ background: '#fc3f07' }}
+      aria-label={`${count} unread`}
+    >
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+}
 
 interface NavbarClientProps {
   user: AuthUser | null;
@@ -126,32 +162,56 @@ function ProfileDropdown({ user, onLogout }: { user: AuthUser; onLogout: () => v
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-1.5 w-52 rounded-xl border border-neutral-100 bg-white shadow-lg ring-1 ring-black/5 py-1 z-50"
+          className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-[#e8e0d6] bg-white shadow-[0_16px_40px_rgba(7,25,36,0.16)]"
         >
-          <div className="px-3 py-2 border-b border-neutral-100">
-            <p className="text-xs text-neutral-400 mb-1">Status</p>
-            <VerificationBadge status={user.verificationStatus} />
+          {/* Who is signed in */}
+          <div className="border-b border-[#efe6db] bg-[#fdf6ee] px-4 py-4">
+            <span className="mb-2.5 inline-flex items-center rounded-full border border-[#f0c896] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#d93506]">
+              {roleLabel(user.role)}
+            </span>
+            <p className="truncate pl-[11px] text-[15px] font-semibold text-neutral-900" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }} title={user.companyName}>
+              {user.companyName}
+            </p>
+            <p className="mt-0.5 truncate pl-[11px] text-xs text-neutral-500" title={user.email}>{user.email}</p>
           </div>
 
-          {profileDropdownItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="block px-3 py-2 text-sm text-neutral-700 hover:bg-neutral-50 transition-colors"
-            >
-              {item.label}
-            </Link>
-          ))}
+          <div className="p-1.5">
+            {profileDropdownItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-[#fff4ec] hover:text-[#d93506]"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f6f1ea] text-neutral-500 transition-colors group-hover:bg-white group-hover:text-[#fc3f07]" aria-hidden="true">
+                  {item.href === '/profile' ? (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.1a7.5 7.5 0 0115 0A17.9 17.9 0 0112 21.75c-2.68 0-5.22-.58-7.5-1.65z" />
+                    </svg>
+                  ) : (
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M11.48 3.5a.56.56 0 011.04 0l2.13 5.11a.56.56 0 00.48.35l5.52.44c.5.04.7.66.32.99l-4.2 3.6a.56.56 0 00-.18.56l1.28 5.38a.56.56 0 01-.84.61l-4.72-2.88a.56.56 0 00-.59 0l-4.72 2.88a.56.56 0 01-.84-.61l1.28-5.38a.56.56 0 00-.18-.56l-4.2-3.6a.56.56 0 01.32-.99l5.52-.44a.56.56 0 00.48-.35L11.48 3.5z" />
+                    </svg>
+                  )}
+                </span>
+                {item.label}
+              </Link>
+            ))}
+          </div>
 
-          <div className="border-t border-neutral-100 mt-1">
+          <div className="border-t border-[#efe6db] p-1.5">
             <button
               type="button"
               role="menuitem"
               onClick={() => { setOpen(false); onLogout(); }}
-              className="block w-full text-left px-3 py-2 text-sm text-red-500 hover:bg-red-50 transition-colors"
+              className="group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-500 transition-colors hover:bg-red-50"
             >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-500 transition-colors group-hover:bg-white" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                </svg>
+              </span>
               Logout
             </button>
           </div>
@@ -166,11 +226,13 @@ function MobileMenu({
   open,
   onClose,
   onLogout,
+  unreadMessages,
 }: {
   user: AuthUser | null;
   open: boolean;
   onClose: () => void;
   onLogout: () => void;
+  unreadMessages: number;
 }) {
   const navItems = user ? authedNavItems : publicNavItems;
 
@@ -189,6 +251,7 @@ function MobileMenu({
             style={{ color: 'rgba(255,255,255,0.9)' }}
           >
             {item.label}
+            {item.label === 'Messages' && <CountBadge count={unreadMessages} />}
           </Link>
         );
       })}
@@ -242,6 +305,7 @@ function MobileMenu({
 
 export default function NavbarClient({ user, notificationCount }: NavbarClientProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const unreadMessages = useUnreadMessages(!!user);
   const pathname = usePathname();
   // The FTL Assist hero runs straight under the navbar, so drop the orange divider there
   const hideDivider = pathname === '/ftl-assist';
@@ -263,7 +327,12 @@ export default function NavbarClient({ user, notificationCount }: NavbarClientPr
           {user
             ? authedNavItems.map((item) => {
                 const href = item.label === 'Marketplace' ? getMarketplaceHref(user.role) : item.href;
-                return <NavLink key={item.href} href={href}>{item.label}</NavLink>;
+                return (
+                  <NavLink key={item.href} href={href}>
+                    {item.label}
+                    {item.label === 'Messages' && <CountBadge count={unreadMessages} />}
+                  </NavLink>
+                );
               })
             : publicNavItems.map((item) => (
                 <NavLink key={item.href} href={item.href}>{item.label}</NavLink>
@@ -321,6 +390,7 @@ export default function NavbarClient({ user, notificationCount }: NavbarClientPr
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         onLogout={handleLogout}
+        unreadMessages={unreadMessages}
       />
     </header>
   );

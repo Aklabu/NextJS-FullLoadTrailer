@@ -183,6 +183,8 @@ export default function ProfilePage() {
       });
       setSaveState('saved');
       setTimeout(() => setSaveState('idle'), 3000);
+      // Re-render the page (and the server-rendered navbar) so the new name etc. show everywhere
+      router.refresh();
     } catch (err) {
       setSaveState('error');
       if (err instanceof ApiError) {

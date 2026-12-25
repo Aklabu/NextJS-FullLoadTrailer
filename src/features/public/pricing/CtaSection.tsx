@@ -40,12 +40,12 @@ export default function PricingCta() {
             lineHeight: 1.25,
           }}
         >
-          Ready to streamline your{' '}
-          <span style={{ fontStyle: 'italic', color: '#fc3f07' }}>moving operations?</span>
+          Ready to Grow Your{' '}
+          <span style={{ fontStyle: 'italic', color: '#fc3f07' }}>Household Moving Business?</span>
         </h2>
 
-        <p style={{ color: '#4b5563', maxWidth: 480, margin: '0 auto 32px', lineHeight: 1.6, fontSize: 15 }}>
-          Join thousands of verified shippers, brokers, and motor carriers moving households daily.
+        <p style={{ color: '#4b5563', maxWidth: 580, margin: '0 auto 32px', lineHeight: 1.6, fontSize: 15 }}>
+          Connect with movers, shippers, brokers, and motor carriers. Find available loads, post your trucks, and build valuable business relationships.
         </p>
 
         <div
@@ -65,7 +65,7 @@ export default function PricingCta() {
               transition: 'box-shadow 0.2s',
             }}
           >
-            Start Free (Tier 1) →
+            Start Free – Tier 1 →
           </Link>
           <Link
             href="/auth/signup?tier=2"
@@ -83,15 +83,13 @@ export default function PricingCta() {
               transition: 'background 0.2s',
             }}
           >
-            Choose Tier 2 Marketplace ★
+            Explore Tier 2 Marketplace ★
           </Link>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 24, fontSize: 13, color: '#6b7280' }}>
-          <span>✅ No credit card required for Tier 1</span>
-          <span>🛡 FMCSA &amp; DOT Verified Network</span>
-          <span>⚡ Setup in under 3 minutes</span>
-        </div>
+        <p style={{ fontSize: 13, color: '#6b7280' }}>
+          🛡 Built exclusively for the household goods transportation industry.
+        </p>
       </div>
     </section>
   );
