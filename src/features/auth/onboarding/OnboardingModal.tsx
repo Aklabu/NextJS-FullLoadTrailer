@@ -271,18 +271,15 @@ export default function OnboardingModal({ role, onFinish }: OnboardingModalProps
         }}
       >
         {/* Left — visual panel */}
-        <div
-          className="hidden h-full flex-shrink-0 md:flex md:w-[44%]"
-          style={{ minHeight: 480 }}
-        >
-          {current.visual}
+        <div className="relative hidden flex-shrink-0 self-stretch md:block md:w-[44%]">
+          <div className="absolute inset-0">{current.visual}</div>
         </div>
 
         {/* Right — content panel */}
-        <div className="flex flex-1 flex-col justify-between p-8">
+        <div className="flex min-h-0 flex-1 flex-col justify-between overflow-y-auto p-8">
 
-          {/* Top row — badge + skip */}
-          <div className="mb-6 flex items-center justify-between">
+          {/* Top row — badge + skip (right padding clears the × button) */}
+          <div className="mb-6 flex items-center justify-between pr-8">
             <span
               className="inline-flex items-center gap-2 rounded-full border border-[#e8c99a] bg-[#fffbf5] px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[1.5px] text-[#d93506]"
             >
@@ -295,12 +292,12 @@ export default function OnboardingModal({ role, onFinish }: OnboardingModalProps
               onClick={dismiss}
               className="text-xs font-medium text-neutral-400 underline underline-offset-2 hover:text-neutral-600"
             >
-              Skip
+              {isLast ? 'Go to dashboard' : 'Skip'}
             </button>
           </div>
 
           {/* Mobile visual */}
-          <div className="mb-5 h-36 w-full md:hidden rounded-xl overflow-hidden">
+          <div className="mb-5 h-64 w-full flex-shrink-0 overflow-hidden rounded-xl md:hidden">
             {current.visual}
           </div>
 
@@ -374,23 +371,14 @@ export default function OnboardingModal({ role, onFinish }: OnboardingModalProps
 
             {isLast && (
               // On the final slide, offer role-appropriate CTA link + a plain "finish" button
-              <div className="flex flex-1 flex-col gap-2">
-                <Link
-                  href={isCarrier ? '/marketplace/carrier/loads' : '/board'}
-                  onClick={dismiss}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
-                  style={{ background: '#fc3f07' }}
-                >
-                  {isCarrier ? 'Browse loads →' : 'Post your first load →'}
-                </Link>
-                <button
-                  type="button"
-                  onClick={dismiss}
-                  className="w-full rounded-xl border border-[#e0d5c8] py-2.5 text-sm font-medium text-neutral-500 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]"
-                >
-                  Go to dashboard
-                </button>
-              </div>
+              <Link
+                href={isCarrier ? '/marketplace/carrier/loads' : '/board'}
+                onClick={dismiss}
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
+                style={{ background: '#fc3f07' }}
+              >
+                {isCarrier ? 'Browse loads →' : 'Post your first load →'}
+              </Link>
             )}
           </div>
 
