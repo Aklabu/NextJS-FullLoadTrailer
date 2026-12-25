@@ -191,7 +191,7 @@ export default function BrowseLoadsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1100px] px-6 py-8">
+    <div className="page-container py-8">
       <CarrierSubNav />
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -230,7 +230,7 @@ export default function BrowseLoadsPage() {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
         </div>
       ) : loads.length === 0 && !error ? (
@@ -244,7 +244,7 @@ export default function BrowseLoadsPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           {loads.map((l) => <LoadCard key={l.id} load={l} />)}
         </div>
       )}

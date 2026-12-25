@@ -8,6 +8,7 @@ import { PRICING_MODE_LABELS } from '../types';
 import { EQUIPMENT_OPTIONS } from '@/lib/equipmentOptions';
 import { postLoad } from '@/features/marketplace/api/loadsApi';
 import { ApiError } from '@/lib/api/client';
+import { LoadFormSummary } from './LoadFormSummary';
 
 interface LoadForm {
   origin: string;
@@ -148,8 +149,21 @@ export default function PostLoadPage() {
 
   const isbusy = submitMode === 'publishing';
 
+  const actions = (
+    <>
+      <button type="button" disabled={isbusy} onClick={() => submit()}
+        className="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-colors disabled:opacity-60 hover:enabled:bg-[#d93506]"
+        style={{ background: '#fc3f07' }}>
+        {submitMode === 'publishing' ? (
+          <><svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>Publishing…</>
+        ) : 'Publish Load'}
+      </button>
+      <Link href="/marketplace/my-loads" className="block py-1 text-center text-sm text-neutral-400 transition-colors hover:text-neutral-600">Cancel</Link>
+    </>
+  );
+
   return (
-    <div className="mx-auto max-w-[640px] px-6 py-10">
+    <div className="page-container py-10">
       {/* Header */}
       <div className="mb-8">
         <Link href="/marketplace/my-loads" className="mb-4 flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-600 transition-colors">
@@ -170,22 +184,24 @@ export default function PostLoadPage() {
         </div>
       )}
 
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-5">
-        {/* Route */}
-        <SectionCard title="Route" subtitle="City and state only — full addresses are shared after booking.">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field id="origin" label="Origin" value={fields.origin} onChange={(v) => set('origin', v)} error={errors.origin} placeholder="Chicago, IL" />
-            <Field id="destination" label="Destination" value={fields.destination} onChange={(v) => set('destination', v)} error={errors.destination} placeholder="Detroit, MI" />
-          </div>
-        </SectionCard>
+        {/* Route + dates side by side on wide screens */}
+        <div className="grid gap-5 xl:grid-cols-2">
+          <SectionCard title="Route" subtitle="City and state only — full addresses are shared after booking.">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field id="origin" label="Origin" value={fields.origin} onChange={(v) => set('origin', v)} error={errors.origin} placeholder="Chicago, IL" />
+              <Field id="destination" label="Destination" value={fields.destination} onChange={(v) => set('destination', v)} error={errors.destination} placeholder="Detroit, MI" />
+            </div>
+          </SectionCard>
 
-        {/* Dates */}
-        <SectionCard title="Schedule">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field id="pickupDate" label="Pickup date" type="date" value={fields.pickupDate} onChange={(v) => set('pickupDate', v)} error={errors.pickupDate} />
-            <Field id="deliveryDate" label="Delivery date" type="date" value={fields.deliveryDate} onChange={(v) => set('deliveryDate', v)} error={errors.deliveryDate} />
-          </div>
-        </SectionCard>
+          <SectionCard title="Schedule" subtitle="Click anywhere in a field to pick a date.">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field id="pickupDate" label="Pickup date" type="date" value={fields.pickupDate} onChange={(v) => set('pickupDate', v)} error={errors.pickupDate} />
+              <Field id="deliveryDate" label="Delivery date" type="date" value={fields.deliveryDate} onChange={(v) => set('deliveryDate', v)} error={errors.deliveryDate} />
+            </div>
+          </SectionCard>
+        </div>
 
         {/* Load specs */}
         <SectionCard title="Load specifications">
@@ -238,18 +254,11 @@ export default function PostLoadPage() {
           )}
         </SectionCard>
 
-        {/* Actions */}
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <button type="button" disabled={isbusy} onClick={() => submit()}
-            className="flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-colors disabled:opacity-60 hover:enabled:bg-[#d93506]"
-            style={{ background: '#fc3f07' }}>
-            {submitMode === 'publishing' ? (
-              <><svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>Publishing…</>
-            ) : 'Publish Load'}
-          </button>
-          <Link href="/marketplace/my-loads" className="text-sm text-neutral-400 hover:text-neutral-600 transition-colors">Cancel</Link>
-        </div>
+      </div>
+
+      <LoadFormSummary fields={fields} actions={actions} />
       </div>
     </div>
   );
 }
+

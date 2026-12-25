@@ -142,19 +142,19 @@ export default function ReviewsViewPage() {
 
   if (!loading && error && reviews.length === 0) {
     return (
-      <div className="mx-auto max-w-[520px] px-6 py-16 text-center">
+      <div className="page-container py-16 text-center"><div className="mx-auto max-w-[520px]">
         <div className="mb-4 flex h-14 w-14 mx-auto items-center justify-center rounded-xl text-2xl" style={{ background: '#fef2f2' }} aria-hidden="true">⚠️</div>
         <p className="text-base font-medium text-neutral-700">Failed to load reviews</p>
         <p className="mt-2 text-sm text-neutral-500">{error}</p>
         <Link href={`/profiles/${companyId}`} className="mt-6 inline-block text-sm font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">Back to profile</Link>
-      </div>
+      </div></div>
     );
   }
 
   const filteredCount = starFilter > 0 ? reviews.length : totalCount;
 
   return (
-    <div className="mx-auto max-w-[760px] px-6 py-8">
+    <div className="page-container py-8">
       {/* Header */}
       <div className="mb-6">
         <Link href={`/profiles/${companyId}`} className="mb-4 flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-600 transition-colors">
@@ -168,10 +168,11 @@ export default function ReviewsViewPage() {
         </h1>
       </div>
 
+      <div className="grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
       {/* Summary card */}
-      <div className="mb-6 rounded-2xl border border-[#e8e0d6] bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-[#e8e0d6] bg-white p-6 shadow-sm lg:sticky lg:top-6">
         {loading || !summary ? (
-          <div className="animate-pulse flex gap-6">
+          <div className="animate-pulse flex gap-6 lg:flex-col">
             <div className="flex flex-col items-center gap-2 w-32">
               <div className="h-12 w-16 rounded bg-neutral-200" />
               <div className="h-4 w-20 rounded bg-neutral-200" />
@@ -182,9 +183,9 @@ export default function ReviewsViewPage() {
             </div>
           </div>
         ) : (
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-start lg:flex-col lg:items-stretch">
             {/* Big number */}
-            <div className="flex flex-col items-center gap-1.5 sm:w-32 shrink-0">
+            <div className="flex flex-col items-center gap-1.5 sm:w-32 lg:w-auto shrink-0">
               <span className="text-5xl font-bold text-neutral-900">{summary.avg_rating.toFixed(1)}</span>
               <StarDisplay rating={summary.avg_rating} size="lg" />
               <span className="text-sm text-neutral-400">{summary.review_count} reviews</span>
@@ -229,6 +230,7 @@ export default function ReviewsViewPage() {
         )}
       </div>
 
+      <div className="min-w-0">
       {/* Sort + count */}
       <div className="mb-4 flex items-center justify-between gap-4">
         <p className="text-sm text-neutral-500">
@@ -296,7 +298,7 @@ export default function ReviewsViewPage() {
                 </div>
 
                 {r.review_text && (
-                  <p className="mb-3 text-sm leading-relaxed text-neutral-700">"{r.review_text}"</p>
+                  <p className="mb-3 text-sm leading-relaxed text-neutral-700">&ldquo;{r.review_text}&rdquo;</p>
                 )}
 
                 {r.sub_ratings.length > 0 && (
@@ -338,6 +340,8 @@ export default function ReviewsViewPage() {
           )}
         </>
       )}
+      </div>
+      </div>
     </div>
   );
 }

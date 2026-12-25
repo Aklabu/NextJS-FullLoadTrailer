@@ -7,8 +7,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import VerificationBadge from '@/components/VerificationBadge';
-import { getPublicProfile } from '@/features/messaging/api/reviewsAPI';
-import type { PublicProfileData } from '@/features/messaging/api/reviewsAPI';
+import { getPublicProfile, getCompanyReviews } from '@/features/messaging/api/reviewsAPI';
+import type { PublicProfileData, CompanyReviewsData } from '@/features/messaging/api/reviewsAPI';
 import type { VerificationStatus, UserRole } from '@/lib/types/auth';
 import { ROLE_LABELS } from '@/lib/roles';
 
@@ -21,8 +21,8 @@ interface ReviewItem {
   role: UserRole;
 }
 
-// Placeholder recent reviews — replace when GET /api/profiles/:id/reviews/ is wired
-const PLACEHOLDER_REVIEWS: ReviewItem[] = [];
+// How many of the newest reviews the profile shows; the rest are on /profiles/:id/reviews
+const RECENT_REVIEW_LIMIT = 4;
 
 function StarRating({ rating, size = 'sm' }: { rating: number; size?: 'sm' | 'lg' }) {
   const sz = size === 'lg' ? 'h-5 w-5' : 'h-3.5 w-3.5';
@@ -47,9 +47,11 @@ function formatMemberSince(iso: string): string {
 
 function ProfileSkeleton() {
   return (
-    <div className="mx-auto max-w-[680px] animate-pulse space-y-4 px-6 py-10">
-      <div className="h-40 rounded-2xl bg-neutral-100" />
-      <div className="h-56 rounded-2xl bg-neutral-100" />
+    <div className="page-container animate-pulse py-10">
+      <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="h-72 rounded-2xl bg-neutral-100" />
+        <div className="h-96 rounded-2xl bg-neutral-100" />
+      </div>
     </div>
   );
 }
@@ -61,14 +63,24 @@ export default function PublicProfilePage() {
   const [profile, setProfile] = useState<PublicProfileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [reviewsData, setReviewsData] = useState<CompanyReviewsData | null>(null);
 
   useEffect(() => {
     if (!companyId) return;
-    setLoading(true);
-    getPublicProfile(companyId)
-      .then((data) => setProfile(data))
-      .catch((err) => setError(err?.message ?? 'Failed to load profile.'))
-      .finally(() => setLoading(false));
+    let cancelled = false;
+    // Reviews load alongside the profile; if they fail, the profile still shows
+    Promise.all([
+      getPublicProfile(companyId),
+      getCompanyReviews(companyId).catch(() => null),
+    ])
+      .then(([profileData, reviews]) => {
+        if (cancelled) return;
+        setProfile(profileData);
+        setReviewsData(reviews);
+      })
+      .catch((err) => { if (!cancelled) setError(err?.message ?? 'Failed to load profile.'); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, [companyId]);
 
   // Scroll to reviews section when navigating to #reviews
@@ -82,29 +94,39 @@ export default function PublicProfilePage() {
 
   if (error || !profile) {
     return (
-      <div className="mx-auto max-w-[520px] px-6 py-16 text-center">
+      <div className="page-container py-16 text-center"><div className="mx-auto max-w-[520px]">
         <div className="mb-4 flex h-14 w-14 mx-auto items-center justify-center rounded-xl text-2xl" style={{ background: '#fef2f2' }} aria-hidden="true">⚠️</div>
         <p className="text-base font-medium text-neutral-700">Profile not found</p>
         <p className="mt-2 text-sm text-neutral-500">{error || 'This company profile could not be found.'}</p>
         <Link href="/dashboard" className="mt-6 inline-block text-sm font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">Back to dashboard</Link>
-      </div>
+      </div></div>
     );
   }
 
   const avgRating = profile.avg_rating ?? 0;
-  const recentReviews = PLACEHOLDER_REVIEWS;
-
-  const ratingSegments = [5, 4, 3, 2, 1].map((star) => ({
-    star,
-    count: recentReviews.filter((r) => Math.round(r.rating) === star).length,
-    pct: Math.round((recentReviews.filter((r) => Math.round(r.rating) === star).length / Math.max(recentReviews.length, 1)) * 100),
+  const recentReviews: ReviewItem[] = (reviewsData?.reviews ?? []).slice(0, RECENT_REVIEW_LIMIT).map((r) => ({
+    id: r.id,
+    reviewerName: r.reviewer_name,
+    rating: r.overall_rating,
+    comment: r.review_text ?? '',
+    date: new Date(r.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    role: r.reviewer_role,
   }));
 
+  // Star bars use the server's counts across every review, not just the few shown here
+  const distribution = reviewsData?.summary.distribution;
+  const distributionTotal = distribution ? Object.values(distribution).reduce((a, b) => a + b, 0) : 0;
+  const ratingSegments = [5, 4, 3, 2, 1].map((star) => {
+    const count = distribution?.[String(star) as '1' | '2' | '3' | '4' | '5'] ?? 0;
+    return { star, count, pct: Math.round((count / Math.max(distributionTotal, 1)) * 100) };
+  });
+
   return (
-    <div className="mx-auto max-w-[680px] space-y-6 px-6 py-10">
+    <div className="page-container py-10">
+      <div className="grid items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
 
       {/* Identity card */}
-      <div className="rounded-2xl border border-[#e8e0d6] bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-[#e8e0d6] bg-white p-6 shadow-sm lg:sticky lg:top-6">
         <div className="flex items-start gap-5">
           {/* Avatar */}
           <div
@@ -142,35 +164,18 @@ export default function PublicProfilePage() {
           </div>
         </div>
 
-        {/* Action buttons */}
-        <div className="mt-5 flex flex-wrap gap-3">
+        {/* Action */}
+        <div className="mt-5">
           <Link
             href={`/messages/new?recipient_id=${companyId}&recipient_name=${encodeURIComponent(profile.company_name)}&recipient_role=${profile.role}`}
-            className="flex items-center gap-2 rounded-xl border border-[#e0d5c8] bg-white px-5 py-2.5 text-sm font-semibold text-neutral-700 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
+            style={{ background: '#fc3f07' }}
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
             Message
           </Link>
-          {profile.role === 'carrier' && (
-            <Link
-              href={`/marketplace/loads?carrier=${companyId}`}
-              className="flex items-center gap-2 rounded-xl py-2.5 px-5 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
-              style={{ background: '#fc3f07' }}
-            >
-              View active capacity →
-            </Link>
-          )}
-          {(profile.role === 'shipper' || profile.role === 'broker') && (
-            <Link
-              href={`/marketplace/my-loads?shipper=${companyId}`}
-              className="flex items-center gap-2 rounded-xl py-2.5 px-5 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
-              style={{ background: '#fc3f07' }}
-            >
-              View active loads →
-            </Link>
-          )}
         </div>
       </div>
 
@@ -216,7 +221,7 @@ export default function PublicProfilePage() {
 
             {/* Recent review cards */}
             {recentReviews.length > 0 && (
-              <div className="space-y-4">
+              <div className="grid items-start gap-4 md:grid-cols-2">
                 {recentReviews.map((r) => (
                   <div key={r.id} className="rounded-xl border border-[#f0ece6] bg-[#fdfcfb] p-4">
                     <div className="mb-2 flex items-start justify-between gap-3">
@@ -229,7 +234,9 @@ export default function PublicProfilePage() {
                         <span className="text-[11px] text-neutral-400">{r.date}</span>
                       </div>
                     </div>
-                    <p className="text-sm leading-relaxed text-neutral-600">{r.comment}</p>
+                    {r.comment
+                      ? <p className="text-sm leading-relaxed text-neutral-600">{r.comment}</p>
+                      : <p className="text-xs italic text-neutral-400">Rated without a written review.</p>}
                   </div>
                 ))}
               </div>
@@ -245,6 +252,7 @@ export default function PublicProfilePage() {
         )}
       </div>
 
+      </div>
     </div>
   );
 }

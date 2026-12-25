@@ -259,7 +259,7 @@ export default function MyPostedLoadsPage() {
 
       {/* Grid */}
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           {[1, 2, 3].map((n) => <CardSkeleton key={n} />)}
         </div>
       ) : loads.length === 0 ? (
@@ -279,7 +279,7 @@ export default function MyPostedLoadsPage() {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           {loads.map((l) => <LoadCard key={l.id} load={l} />)}
         </div>
       )}

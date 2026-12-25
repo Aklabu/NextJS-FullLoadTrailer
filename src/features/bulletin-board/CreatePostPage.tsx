@@ -66,6 +66,22 @@ function InputField({
   );
 }
 
+function PreviewRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-2.5">
+      <dt className="text-neutral-400">{label}</dt>
+      <dd className={`text-right font-medium ${value ? 'text-neutral-800' : 'text-neutral-300'}`}>{value || '—'}</dd>
+    </div>
+  );
+}
+
+// "2026-12-25" → "Fri, Dec 25, 2026" (parsed as a local date, not UTC)
+function formatPreviewDate(value: string): string {
+  if (!value) return '';
+  const d = new Date(`${value}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+}
+
 export default function CreatePostPage() {
   const router = useRouter();
   const [fields, setFields] = useState<FormFields>(INITIAL);
@@ -116,7 +132,7 @@ export default function CreatePostPage() {
   const isSubmitting = submitState === 'submitting';
 
   return (
-    <div className="mx-auto max-w-[560px] px-6 py-10">
+    <div className="page-container py-10">
 
       {/* Header */}
       <div className="mb-8">
@@ -144,6 +160,7 @@ export default function CreatePostPage() {
         </p>
       </div>
 
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       {/* Card */}
       <div className="rounded-2xl border border-[#e8e0d6] bg-white p-7 shadow-sm">
 
@@ -157,7 +174,7 @@ export default function CreatePostPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+        <form id="board-post-form" onSubmit={handleSubmit} noValidate className="space-y-5">
 
           {/* Post type selector */}
           <div>
@@ -206,7 +223,7 @@ export default function CreatePostPage() {
           </div>
 
           {/* Details row */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <InputField
               id="cubicFeet" label="Approx. cubic feet" type="number"
               value={fields.cubicFeet} onChange={(v) => setField('cubicFeet', v)}
@@ -227,14 +244,12 @@ export default function CreatePostPage() {
                 ))}
               </select>
             </div>
+            <InputField
+              id="pickupDate" label="Pickup date" type="date"
+              value={fields.pickupDate} onChange={(v) => setField('pickupDate', v)}
+              error={errors.pickupDate}
+            />
           </div>
-
-          {/* Pickup date */}
-          <InputField
-            id="pickupDate" label="Pickup date" type="date"
-            value={fields.pickupDate} onChange={(v) => setField('pickupDate', v)}
-            error={errors.pickupDate}
-          />
 
           {/* Description */}
           <div>
@@ -258,12 +273,32 @@ export default function CreatePostPage() {
             }
           </div>
 
-          {/* Submit */}
-          <div className="flex items-center gap-3 pt-1">
+        </form>
+      </div>
+
+
+      {/* Live preview + publish — sticks beside the form on wide screens */}
+      <aside className="space-y-4 lg:sticky lg:top-6">
+        <div className="overflow-hidden rounded-2xl border border-[#e8e0d6] bg-white shadow-sm">
+          <div className="px-5 py-4" style={{ background: 'rgb(7,25,36)' }}>
+            <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-white/50">
+              {fields.postType === 'load_available' ? 'Load available' : 'Capacity available'}
+            </p>
+            <p className="mt-1.5 text-base font-semibold text-white">
+              {fields.origin.trim() || 'Origin'} <span className="text-[#ff7a45]">→</span> {fields.destination.trim() || 'Destination'}
+            </p>
+          </div>
+          <dl className="divide-y divide-[#f0e9e0] px-5 text-sm">
+            <PreviewRow label="Cubic feet" value={fields.cubicFeet ? `${Number(fields.cubicFeet).toLocaleString()} cu ft` : ''} />
+            <PreviewRow label="Equipment" value={EQUIPMENT_LABELS[fields.equipmentType as EquipmentType] ?? ''} />
+            <PreviewRow label="Pickup" value={formatPreviewDate(fields.pickupDate)} />
+          </dl>
+          <div className="space-y-2 border-t border-[#f0e9e0] p-5">
             <button
               type="submit"
+              form="board-post-form"
               disabled={isSubmitting}
-              className="flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-60 hover:enabled:bg-[#d93506]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-all disabled:cursor-not-allowed disabled:opacity-60 hover:enabled:bg-[#d93506]"
               style={{ background: '#fc3f07' }}
             >
               {isSubmitting ? (
@@ -283,24 +318,21 @@ export default function CreatePostPage() {
                 </>
               )}
             </button>
-            <Link
-              href="/board"
-              className="text-sm font-medium text-neutral-400 hover:text-neutral-600 transition-colors"
-            >
+            <Link href="/board" className="block py-1 text-center text-sm font-medium text-neutral-400 transition-colors hover:text-neutral-600">
               Cancel
             </Link>
           </div>
+        </div>
 
-        </form>
+        <div className="rounded-2xl border border-[#f0c896] bg-[#fff8f1] p-5 text-xs leading-relaxed text-neutral-600">
+          <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-[#d93506]">Community post</p>
+          <p className="mt-2">Bulletin Board posts are community-only and don&apos;t include pricing or bidding.</p>
+          <Link href="/pricing" className="mt-2 inline-block font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">
+            Upgrade for marketplace bidding →
+          </Link>
+        </div>
+      </aside>
       </div>
-
-      {/* Note */}
-      <p className="mt-5 text-center text-xs text-neutral-400">
-        Bulletin Board posts are community-only and do not include pricing or bidding.{' '}
-        <Link href="/pricing" className="text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">
-          Upgrade for marketplace bidding →
-        </Link>
-      </p>
 
     </div>
   );

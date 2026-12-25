@@ -332,7 +332,7 @@ export default function BoardFeedPage() {
   const pagePosts = posts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
-    <div className="mx-auto max-w-[1100px] px-6 py-8">
+    <div className="page-container py-8">
 
       {/* Page header */}
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
@@ -379,7 +379,7 @@ export default function BoardFeedPage() {
 
       {/* Post grid */}
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)}
         </div>
       ) : posts.length === 0 ? (
@@ -407,7 +407,7 @@ export default function BoardFeedPage() {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
           {pagePosts.map((post) => <PostCard key={post.id} post={post} />)}
         </div>
       )}

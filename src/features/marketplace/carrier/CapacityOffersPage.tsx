@@ -140,7 +140,7 @@ export default function CapacityOffersPage({ id }: Props) {
   }, [id, router]);
 
   return (
-    <div className="mx-auto max-w-[720px] px-6 py-8">
+    <div className="page-container py-8">
       <Link
         href="/marketplace/carrier/my-capacity"
         className="mb-6 flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-600 transition-colors"

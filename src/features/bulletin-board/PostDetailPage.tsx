@@ -135,7 +135,7 @@ export default function PostDetailPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[720px] px-6 py-8">
+    <div className="page-container py-8">
 
       {/* Back link */}
       <Link
@@ -148,7 +148,7 @@ export default function PostDetailPage() {
         Back to Board
       </Link>
 
-      <div className="space-y-5">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
 
         {/* Main post card */}
         <div className="rounded-2xl border border-[#e8e0d6] bg-white p-7 shadow-sm">
@@ -203,32 +203,33 @@ export default function PostDetailPage() {
           </div>
 
           {/* Description */}
-          <div className="mb-6 rounded-xl border border-[#f0ece6] bg-[#fafaf8] p-4">
+          <div className="rounded-xl border border-[#f0ece6] bg-[#fafaf8] p-4">
             <p className="mb-1.5 text-xs font-semibold uppercase tracking-[1px] text-neutral-400">Description</p>
             <p className="text-sm leading-relaxed text-neutral-700">{post.description}</p>
           </div>
 
-          {/* Contact section */}
-          <div id="contact" className="rounded-xl border border-[#e8e0d6] p-5">
-            <p className="mb-3 text-sm font-semibold text-neutral-800">Contact the poster</p>
-            <p className="mb-4 text-xs leading-relaxed text-neutral-500">
-              Send a message through the platform to connect with this poster.
-              Contact details are kept private until both parties agree.{' '}
-              <span className="italic text-neutral-400">(Disclosure policy TBD)</span>
-            </p>
-            <Link
-              href={`/messages/new?recipient_id=${post.poster.id}&recipient_name=${encodeURIComponent(post.poster.companyName)}&board_post_id=${post.id}`}
-              className="flex w-fit items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
-              style={{ background: '#fc3f07' }}
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-              </svg>
-              Contact Poster
-            </Link>
-          </div>
         </div>
 
+        <aside className="space-y-5 lg:sticky lg:top-6">
+        {/* Contact section */}
+        <div id="contact" className="rounded-2xl border border-[#e8e0d6] bg-white p-5 shadow-sm">
+          <p className="mb-3 text-sm font-semibold text-neutral-800">Contact the poster</p>
+          <p className="mb-4 text-xs leading-relaxed text-neutral-500">
+            Send a message through the platform to connect with this poster.
+            Contact details are kept private until both parties agree.{' '}
+            <span className="italic text-neutral-400">(Disclosure policy TBD)</span>
+          </p>
+          <Link
+            href={`/messages/new?recipient_id=${post.poster.id}&recipient_name=${encodeURIComponent(post.poster.companyName)}&board_post_id=${post.id}`}
+            className="flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
+            style={{ background: '#fc3f07' }}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            Contact Poster
+          </Link>
+        </div>
         {/* Poster profile card */}
         <div className="rounded-2xl border border-[#e8e0d6] bg-white p-5 shadow-sm">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[1px] text-neutral-400">Posted by</p>
@@ -268,6 +269,7 @@ export default function PostDetailPage() {
             Flag / Report this post
           </button>
         </div>
+        </aside>
 
       </div>
 

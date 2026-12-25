@@ -23,7 +23,7 @@ function formatDate(iso: string) {
 
 function Skeleton() {
   return (
-    <div className="space-y-4">
+    <div className="grid gap-4 lg:grid-cols-2">
       {[1, 2, 3].map((i) => (
         <div key={i} className="animate-pulse rounded-2xl border border-[#e8e0d6] bg-white p-5">
           <div className="mb-3 flex justify-between">
@@ -157,7 +157,7 @@ export default function MyBidsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[800px] px-6 py-8">
+    <div className="page-container py-8">
       <CarrierSubNav />
       <div className="mb-6">
         <span className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#e8c99a] bg-white px-3.5 py-1 text-[11px] font-bold uppercase tracking-[1.5px] text-[#d93506]">
@@ -209,7 +209,7 @@ export default function MyBidsPage() {
           )}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="grid items-start gap-4 lg:grid-cols-2">
           {bids.map((b) => <BidRow key={b.id} bid={b} onWithdraw={handleWithdraw} withdrawing={withdrawing} />)}
         </div>
       )}

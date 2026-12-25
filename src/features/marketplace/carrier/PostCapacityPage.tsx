@@ -126,7 +126,7 @@ export default function PostCapacityPage() {
 
   if (submitState === 'success') {
     return (
-      <div className="mx-auto max-w-[480px] px-6 py-20 text-center">
+      <div className="page-container py-20"><div className="mx-auto max-w-[480px] text-center">
         <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
         </div>
@@ -139,12 +139,12 @@ export default function PostCapacityPage() {
             Post another
           </button>
         </div>
-      </div>
+      </div></div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[560px] px-6 py-10">
+    <div className="page-container py-10">
       <div className="mb-8">
         <Link href="/marketplace/carrier/my-capacity" className="mb-4 flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-600 transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z" clipRule="evenodd" /></svg>
@@ -161,63 +161,129 @@ export default function PostCapacityPage() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-[#e8e0d6] bg-white p-7 shadow-sm">
-        {submitState === 'error' && (
-          <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5">
-            <svg xmlns="http://www.w3.org/2000/svg" className="mt-0.5 h-4 w-4 shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" /></svg>
-            <p className="text-sm text-red-700">{submitError}</p>
-          </div>
-        )}
+      {submitState === 'error' && (
+        <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5">
+          <svg xmlns="http://www.w3.org/2000/svg" className="mt-0.5 h-4 w-4 shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" /></svg>
+          <p className="text-sm text-red-700">{submitError}</p>
+        </div>
+      )}
 
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         {loadingEdit ? (
-          <div className="space-y-4 animate-pulse">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-12 rounded-xl bg-neutral-100" />
+          <div className="space-y-5 animate-pulse">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="h-44 rounded-2xl border border-[#e8e0d6] bg-white" />
             ))}
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field id="origin" label="Origin" value={fields.origin} onChange={(v) => set('origin', v)} error={errors.origin} placeholder="e.g. Chicago, IL" />
-              <Field id="destination" label="Destination" value={fields.destination} onChange={(v) => set('destination', v)} error={errors.destination} placeholder="e.g. Detroit, MI" />
+          <form id="capacity-form" onSubmit={handleSubmit} noValidate className="space-y-5">
+            {/* Route + availability side by side on wide screens */}
+            <div className="grid gap-5 xl:grid-cols-2">
+              <SectionCard title="Route" subtitle="Where your trailer is heading. City and state are enough.">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field id="origin" label="Origin" value={fields.origin} onChange={(v) => set('origin', v)} error={errors.origin} placeholder="e.g. Chicago, IL" />
+                  <Field id="destination" label="Destination" value={fields.destination} onChange={(v) => set('destination', v)} error={errors.destination} placeholder="e.g. Detroit, MI" />
+                </div>
+              </SectionCard>
+
+              <SectionCard title="Availability" subtitle="Click anywhere in a field to pick a date.">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field id="availableFrom" label="Available from" type="date" value={fields.availableFrom} onChange={(v) => set('availableFrom', v)} error={errors.availableFrom} />
+                  <Field id="availableTo" label="Available to" type="date" value={fields.availableTo} onChange={(v) => set('availableTo', v)} error={errors.availableTo} />
+                </div>
+              </SectionCard>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field id="availableFrom" label="Available from" type="date" value={fields.availableFrom} onChange={(v) => set('availableFrom', v)} error={errors.availableFrom} />
-              <Field id="availableTo" label="Available to" type="date" value={fields.availableTo} onChange={(v) => set('availableTo', v)} error={errors.availableTo} />
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field id="cubicFeet" label="Available cubic feet" type="number" value={fields.cubicFeet} onChange={(v) => set('cubicFeet', v)} error={errors.cubicFeet} placeholder="e.g. 1200" />
-              <div>
-                <label htmlFor="equipmentType" className="mb-1.5 block text-sm font-medium text-neutral-700">Equipment type</label>
-                <select id="equipmentType" value={fields.equipmentType} onChange={(e) => set('equipmentType', e.target.value)}
-                  className="w-full rounded-xl border border-[#e0d5c8] bg-white px-4 py-3 text-sm text-neutral-900 outline-none focus:border-[#fc3f07] appearance-none">
-                  {EQUIPMENT_OPTIONS.map((o) => <option key={o}>{o}</option>)}
-                </select>
+            <SectionCard title="Trailer space">
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field id="cubicFeet" label="Available cubic feet" type="number" value={fields.cubicFeet} onChange={(v) => set('cubicFeet', v)} error={errors.cubicFeet} placeholder="e.g. 1200" />
+                  <div>
+                    <label htmlFor="equipmentType" className="mb-1.5 block text-sm font-medium text-neutral-700">Equipment type</label>
+                    <select id="equipmentType" value={fields.equipmentType} onChange={(e) => set('equipmentType', e.target.value)}
+                      className="w-full rounded-xl border border-[#e0d5c8] bg-white px-4 py-3 text-sm text-neutral-900 outline-none focus:border-[#fc3f07] appearance-none">
+                      {EQUIPMENT_OPTIONS.map((o) => <option key={o}>{o}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="notes" className="mb-1.5 block text-sm font-medium text-neutral-700">Notes <span className="text-neutral-400 text-xs">(optional)</span></label>
+                  <textarea id="notes" value={fields.notes} onChange={(e) => set('notes', e.target.value)} rows={3}
+                    placeholder="e.g. Flexible on load type, have straps and tarps, prefer LTL…"
+                    className="w-full resize-none rounded-xl border border-[#e0d5c8] bg-white px-4 py-3 text-sm placeholder:text-neutral-400 outline-none focus:border-[#fc3f07] focus:ring-2 focus:ring-[#fc3f07]/20" />
+                </div>
               </div>
-            </div>
+            </SectionCard>
+          </form>
+        )}
 
-            <div>
-              <label htmlFor="notes" className="mb-1.5 block text-sm font-medium text-neutral-700">Notes <span className="text-neutral-400 text-xs">(optional)</span></label>
-              <textarea id="notes" value={fields.notes} onChange={(e) => set('notes', e.target.value)} rows={3}
-                placeholder="e.g. Flexible on load type, have straps and tarps, prefer LTL…"
-                className="w-full resize-none rounded-xl border border-[#e0d5c8] bg-white px-4 py-3 text-sm placeholder:text-neutral-400 outline-none focus:border-[#fc3f07] focus:ring-2 focus:ring-[#fc3f07]/20" />
+        {/* Live preview + publish — sticks beside the form on wide screens */}
+        <aside className="space-y-4 lg:sticky lg:top-6">
+          <div className="overflow-hidden rounded-2xl border border-[#e8e0d6] bg-white shadow-sm">
+            <div className="px-5 py-4" style={{ background: 'rgb(7,25,36)' }}>
+              <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-white/50">Capacity preview</p>
+              <p className="mt-1.5 text-base font-semibold text-white">
+                {fields.origin.trim() || 'Origin'} <span className="text-[#ff7a45]">→</span> {fields.destination.trim() || 'Destination'}
+              </p>
             </div>
-
-            <div className="flex items-center gap-3 pt-1">
-              <button type="submit" disabled={submitState === 'submitting'}
-                className="flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-colors disabled:opacity-60 hover:enabled:bg-[#d93506]"
+            <dl className="divide-y divide-[#f0e9e0] px-5 text-sm">
+              <SummaryRow label="Available from" value={formatDate(fields.availableFrom)} />
+              <SummaryRow label="Available to" value={formatDate(fields.availableTo)} />
+              <SummaryRow label="Space" value={fields.cubicFeet ? `${Number(fields.cubicFeet).toLocaleString()} cu ft` : ''} />
+              <SummaryRow label="Equipment" value={fields.equipmentType} />
+            </dl>
+            <div className="space-y-2 border-t border-[#f0e9e0] p-5">
+              <button type="submit" form="capacity-form" disabled={submitState === 'submitting' || loadingEdit}
+                className="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-colors disabled:opacity-60 hover:enabled:bg-[#d93506]"
                 style={{ background: '#fc3f07' }}>
                 {submitState === 'submitting' ? (
                   <><svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>{isEditMode ? 'Saving…' : 'Publishing…'}</>
                 ) : isEditMode ? 'Save changes' : 'Publish capacity'}
               </button>
-              <Link href="/marketplace/carrier/my-capacity" className="text-sm text-neutral-400 hover:text-neutral-600 transition-colors">Cancel</Link>
+              <Link href="/marketplace/carrier/my-capacity" className="block py-1 text-center text-sm text-neutral-400 transition-colors hover:text-neutral-600">Cancel</Link>
             </div>
-          </form>
-        )}
+          </div>
+
+          <div className="rounded-2xl border border-[#f0c896] bg-[#fff8f1] p-5">
+            <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-[#d93506]">Tips for more offers</p>
+            <ul className="mt-3 space-y-2 text-xs leading-relaxed text-neutral-600">
+              <li className="flex gap-2"><span className="text-[#fc3f07]" aria-hidden="true">✓</span>A wider availability window matches more loads.</li>
+              <li className="flex gap-2"><span className="text-[#fc3f07]" aria-hidden="true">✓</span>Keep your cubic feet up to date as space fills.</li>
+              <li className="flex gap-2"><span className="text-[#fc3f07]" aria-hidden="true">✓</span>Mention pads, straps or liftgate in the notes.</li>
+            </ul>
+          </div>
+        </aside>
       </div>
     </div>
   );
+}
+
+function SectionCard({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-[#e8e0d6] bg-white p-6 shadow-sm">
+      <div className="mb-5">
+        <h2 className="text-base font-semibold text-neutral-800" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>{title}</h2>
+        {subtitle && <p className="mt-0.5 text-xs text-neutral-400">{subtitle}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function SummaryRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-4 py-2.5">
+      <dt className="text-neutral-400">{label}</dt>
+      <dd className={`text-right font-medium ${value ? 'text-neutral-800' : 'text-neutral-300'}`}>{value || '—'}</dd>
+    </div>
+  );
+}
+
+// "2026-12-25" → "Fri, Dec 25, 2026" (parsed as a local date, not UTC)
+function formatDate(value: string): string {
+  if (!value) return '';
+  const d = new Date(`${value}T00:00:00`);
+  return Number.isNaN(d.getTime())
+    ? value
+    : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 }

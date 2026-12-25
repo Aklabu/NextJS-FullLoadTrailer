@@ -55,7 +55,7 @@ function StarInput({ value, onChange, label }: { value: number; onChange: (v: nu
 
 function ReviewSkeleton() {
   return (
-    <div className="mx-auto max-w-[560px] animate-pulse px-6 py-10">
+    <div className="page-container animate-pulse py-10">
       <div className="mb-4 h-5 w-32 rounded bg-neutral-200" />
       <div className="mb-2 h-8 w-48 rounded bg-neutral-200" />
       <div className="mb-8 h-4 w-64 rounded bg-neutral-200" />
@@ -114,7 +114,7 @@ export default function LeaveReviewPage() {
       sub_ratings: Object.keys(subRatingValues).length > 0
         ? (subRatingValues as SubRatings)
         : undefined,
-      review_text: reviewText.trim() || null,
+      review_text: reviewText.trim(), // empty string when skipped — the review text is optional
     };
 
     console.log('Review payload:', JSON.stringify(payload, null, 2));
@@ -152,12 +152,12 @@ export default function LeaveReviewPage() {
 
   if (statusError || !statusData) {
     return (
-      <div className="mx-auto max-w-[520px] px-6 py-16 text-center">
+      <div className="page-container py-16 text-center"><div className="mx-auto max-w-[520px]">
         <div className="mb-4 flex h-14 w-14 mx-auto items-center justify-center rounded-xl text-2xl" style={{ background: '#fef2f2' }} aria-hidden="true">⚠️</div>
         <p className="text-base font-medium text-neutral-700">Unable to load review</p>
         <p className="mt-2 text-sm text-neutral-500">{statusError || 'This job could not be found or you are not a participant.'}</p>
         <Link href="/dashboard" className="mt-6 inline-block text-sm font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">Back to dashboard</Link>
-      </div>
+      </div></div>
     );
   }
 
@@ -167,12 +167,12 @@ export default function LeaveReviewPage() {
 
   if (!statusData.eligible) {
     return (
-      <div className="mx-auto max-w-[520px] px-6 py-16 text-center">
+      <div className="page-container py-16 text-center"><div className="mx-auto max-w-[520px]">
         <div className="mb-4 flex h-14 w-14 mx-auto items-center justify-center rounded-xl text-2xl" style={{ background: '#f3ede4' }} aria-hidden="true">🔒</div>
         <p className="text-base font-medium text-neutral-700">Review not yet available</p>
         <p className="mt-2 text-sm text-neutral-500">Reviews can only be submitted after both parties have confirmed job completion.</p>
         <Link href="/dashboard" className="mt-6 inline-block text-sm font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">Back to dashboard</Link>
-      </div>
+      </div></div>
     );
   }
 
@@ -180,17 +180,17 @@ export default function LeaveReviewPage() {
 
   if (statusData.already_reviewed) {
     return (
-      <div className="mx-auto max-w-[520px] px-6 py-16 text-center">
+      <div className="page-container py-16 text-center"><div className="mx-auto max-w-[520px]">
         <div className="mb-4 flex h-14 w-14 mx-auto items-center justify-center rounded-full bg-emerald-100">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
         </div>
-        <p className="text-base font-medium text-neutral-700">You've already reviewed this job</p>
+        <p className="text-base font-medium text-neutral-700">You&apos;ve already reviewed this job</p>
         <p className="mt-2 text-sm text-neutral-500">
           Your review for <span className="font-semibold">{statusData.counterparty.company_name}</span> on job{' '}
           <span className="font-mono">{statusData.job_id}</span> has been submitted.
         </p>
         <Link href={`/profiles/${statusData.counterparty.id}`} className="mt-6 inline-block text-sm font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">View their profile →</Link>
-      </div>
+      </div></div>
     );
   }
 
@@ -198,7 +198,7 @@ export default function LeaveReviewPage() {
 
   if (submitted) {
     return (
-      <div className="mx-auto max-w-[480px] px-6 py-16 text-center">
+      <div className="page-container py-16 text-center"><div className="mx-auto max-w-[480px]">
         <div className="mb-5 mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
         </div>
@@ -210,14 +210,14 @@ export default function LeaveReviewPage() {
           <Link href={`/profiles/${statusData.counterparty.id}`} className="flex w-full items-center justify-center rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]" style={{ background: '#fc3f07' }}>View their profile →</Link>
           <Link href="/dashboard" className="rounded-xl border border-[#e0d5c8] py-3 text-center text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">Back to dashboard</Link>
         </div>
-      </div>
+      </div></div>
     );
   }
 
   // ─── Review form ───────────────────────────────────────────────────────────
 
   return (
-    <div className="mx-auto max-w-[560px] px-6 py-10">
+    <div className="page-container py-10">
       <div className="mb-8">
         <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#e8c99a] bg-white px-3.5 py-1 text-[11px] font-bold uppercase tracking-[1.5px] text-[#d93506]">
           <span className="h-1 w-1 rounded-full bg-[#fc3f07]" aria-hidden="true" />POST-JOB REVIEW
@@ -231,6 +231,7 @@ export default function LeaveReviewPage() {
         </p>
       </div>
 
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="rounded-2xl border border-[#e8e0d6] bg-white p-7 shadow-sm">
         {formError && (
           <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5" role="alert">
@@ -239,7 +240,8 @@ export default function LeaveReviewPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        <form id="review-form" onSubmit={handleSubmit} noValidate className="space-y-6">
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] xl:gap-10">
           {/* Overall rating */}
           <div>
             <p className="mb-2 text-sm font-semibold text-neutral-700">
@@ -248,7 +250,7 @@ export default function LeaveReviewPage() {
             <StarInput value={overallRating} onChange={(v) => { setOverallRating(v); setFormError(''); }} label="Overall rating" />
           </div>
 
-          <div className="h-px bg-[#f0ece6]" />
+          <div className="h-px bg-[#f0ece6] xl:hidden" />
 
           {/* Sub-ratings */}
           <div>
@@ -262,6 +264,7 @@ export default function LeaveReviewPage() {
               ))}
             </div>
           </div>
+          </div>
 
           <div className="h-px bg-[#f0ece6]" />
 
@@ -274,35 +277,66 @@ export default function LeaveReviewPage() {
               id="reviewText"
               value={reviewText}
               onChange={(e) => setReviewText(e.target.value)}
-              rows={4}
+              rows={6}
               placeholder="Describe your experience working with this company…"
               className="w-full resize-none rounded-xl border border-[#e0d5c8] bg-white px-4 py-3 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none focus:border-[#fc3f07] focus:ring-2 focus:ring-[#fc3f07]/20"
             />
             <p className="mt-1.5 text-xs text-neutral-400">Your review will be published on their public profile.</p>
           </div>
-
-          <button
-            type="submit"
-            disabled={submitting || overallRating === 0}
-            className="flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 hover:enabled:bg-[#d93506]"
-            style={{ background: '#fc3f07' }}
-          >
-            {submitting ? (
-              <>
-                <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-                Submitting…
-              </>
-            ) : 'Submit review'}
-          </button>
         </form>
       </div>
 
-      <p className="mt-5 text-center text-xs text-neutral-400">
-        Reviews are validated server-side and tied to a real completed job. Abuse will result in removal.
-      </p>
+      {/* Job summary + submit — sticks beside the form on wide screens */}
+      <aside className="space-y-4 lg:sticky lg:top-6">
+        <div className="overflow-hidden rounded-2xl border border-[#e8e0d6] bg-white shadow-sm">
+          <div className="px-5 py-4" style={{ background: 'rgb(7,25,36)' }}>
+            <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-white/50">You&apos;re reviewing</p>
+            <p className="mt-1.5 text-base font-semibold text-white">{statusData.counterparty.company_name}</p>
+          </div>
+          <dl className="divide-y divide-[#f0e9e0] px-5 text-sm">
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <dt className="text-neutral-400">Job</dt>
+              <dd className="font-mono font-medium text-neutral-800">{statusData.job_id}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <dt className="text-neutral-400">Route</dt>
+              <dd className="text-right font-medium text-neutral-800">{statusData.origin} → {statusData.destination}</dd>
+            </div>
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <dt className="text-neutral-400">Overall</dt>
+              <dd className={`font-medium ${overallRating ? 'text-[#fc3f07]' : 'text-neutral-300'}`}>
+                {overallRating ? `${'★'.repeat(overallRating)}${'☆'.repeat(5 - overallRating)}` : 'Not rated yet'}
+              </dd>
+            </div>
+          </dl>
+          <div className="border-t border-[#f0e9e0] p-5">
+                      <button
+              type="submit"
+              form="review-form"
+              disabled={submitting || overallRating === 0}
+              className="flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 hover:enabled:bg-[#d93506]"
+              style={{ background: '#fc3f07' }}
+            >
+              {submitting ? (
+                <>
+                  <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Submitting…
+                </>
+              ) : 'Submit review'}
+            </button>
+            {overallRating === 0 && <p className="mt-2 text-center text-xs text-neutral-400">Pick an overall rating to submit.</p>}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#f0c896] bg-[#fff8f1] p-5 text-xs leading-relaxed text-neutral-600">
+          <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-[#d93506]">About reviews</p>
+          <p className="mt-2">Your review is published on their public profile. Reviews are tied to a real completed job, and abuse will result in removal.</p>
+        </div>
+      </aside>
+      </div>
     </div>
   );
 }

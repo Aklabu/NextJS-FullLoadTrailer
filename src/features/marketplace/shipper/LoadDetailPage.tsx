@@ -204,11 +204,11 @@ export default function LoadDetailPage({ id }: Props) {
     }
   }
 
-  if (loading) return <div className="mx-auto max-w-[860px] px-6 py-8"><Skeleton /></div>;
+  if (loading) return <div className="page-container py-8"><Skeleton /></div>;
 
   if (loadError) {
     return (
-      <div className="mx-auto max-w-[860px] px-6 py-8">
+      <div className="page-container py-8">
         <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5">
           <svg xmlns="http://www.w3.org/2000/svg" className="mt-0.5 h-4 w-4 shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
@@ -225,7 +225,7 @@ export default function LoadDetailPage({ id }: Props) {
     ?? { bg: '#f3f4f6', text: '#6b7280', label: load.status };
 
   return (
-    <div className="mx-auto max-w-[860px] px-6 py-8">
+    <div className="page-container py-8">
       <Link href="/marketplace/my-loads" className="mb-6 flex items-center gap-1.5 text-sm text-neutral-400 hover:text-neutral-600 transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path fillRule="evenodd" d="M9.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L7.414 9H15a1 1 0 110 2H7.414l2.293 2.293a1 1 0 010 1.414z" clipRule="evenodd" />
@@ -233,7 +233,7 @@ export default function LoadDetailPage({ id }: Props) {
         My Posted Loads
       </Link>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
 
         {/* Left — load info + bids */}
         <div className="space-y-5">

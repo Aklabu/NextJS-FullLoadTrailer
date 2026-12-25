@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getLoad, patchLoad, type LoadOwnerDetail } from '@/features/marketplace/api/loadsApi';
 import { ApiError } from '@/lib/api/client';
+import { LoadFormSummary } from './LoadFormSummary';
 import type { PricingMode } from '../types';
 import { PRICING_MODE_LABELS } from '../types';
 import { EQUIPMENT_OPTIONS } from '@/lib/equipmentOptions';
@@ -208,12 +209,19 @@ export default function EditLoadPage({ id }: Props) {
   }
 
   if (loadState === 'loading') {
-    return <div className="mx-auto max-w-[640px] px-6 py-10"><Skeleton /></div>;
+    return (
+      <div className="page-container py-10">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <Skeleton />
+          <div className="h-96 animate-pulse rounded-2xl border border-[#e8e0d6] bg-white" />
+        </div>
+      </div>
+    );
   }
 
   if (loadState === 'error') {
     return (
-      <div className="mx-auto max-w-[640px] px-6 py-10">
+      <div className="page-container py-10">
         <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5">
           <svg xmlns="http://www.w3.org/2000/svg" className="mt-0.5 h-4 w-4 shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
@@ -230,7 +238,7 @@ export default function EditLoadPage({ id }: Props) {
   }
 
   return (
-    <div className="mx-auto max-w-[640px] px-6 py-10">
+    <div className="page-container py-10">
       {/* Header */}
       <div className="mb-8">
         <Link href={`/marketplace/loads/${id}`}
@@ -260,22 +268,24 @@ export default function EditLoadPage({ id }: Props) {
         </div>
       )}
 
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="space-y-5">
-        {/* Route */}
-        <SectionCard title="Route" subtitle="City and state only — full addresses are shared after booking.">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field id="origin" label="Origin" value={fields.origin} onChange={(v) => set('origin', v)} error={errors.origin} placeholder="Chicago, IL" />
-            <Field id="destination" label="Destination" value={fields.destination} onChange={(v) => set('destination', v)} error={errors.destination} placeholder="Detroit, MI" />
-          </div>
-        </SectionCard>
+        {/* Route + dates side by side on wide screens */}
+        <div className="grid gap-5 xl:grid-cols-2">
+          <SectionCard title="Route" subtitle="City and state only — full addresses are shared after booking.">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field id="origin" label="Origin" value={fields.origin} onChange={(v) => set('origin', v)} error={errors.origin} placeholder="Chicago, IL" />
+              <Field id="destination" label="Destination" value={fields.destination} onChange={(v) => set('destination', v)} error={errors.destination} placeholder="Detroit, MI" />
+            </div>
+          </SectionCard>
 
-        {/* Dates */}
-        <SectionCard title="Schedule">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field id="pickupDate" label="Pickup date" type="date" value={fields.pickupDate} onChange={(v) => set('pickupDate', v)} error={errors.pickupDate} />
-            <Field id="deliveryDate" label="Delivery date" type="date" value={fields.deliveryDate} onChange={(v) => set('deliveryDate', v)} error={errors.deliveryDate} />
-          </div>
-        </SectionCard>
+          <SectionCard title="Schedule" subtitle="Click anywhere in a field to pick a date.">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field id="pickupDate" label="Pickup date" type="date" value={fields.pickupDate} onChange={(v) => set('pickupDate', v)} error={errors.pickupDate} />
+              <Field id="deliveryDate" label="Delivery date" type="date" value={fields.deliveryDate} onChange={(v) => set('deliveryDate', v)} error={errors.deliveryDate} />
+            </div>
+          </SectionCard>
+        </div>
 
         {/* Load specs */}
         <SectionCard title="Load specifications">
@@ -334,26 +344,32 @@ export default function EditLoadPage({ id }: Props) {
           )}
         </SectionCard>
 
-        {/* Actions */}
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <button type="button" disabled={saving} onClick={handleSave}
-            className="flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-colors disabled:opacity-60 hover:enabled:bg-[#d93506]"
-            style={{ background: '#fc3f07' }}>
-            {saving ? (
-              <>
-                <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-                Saving…
-              </>
-            ) : 'Save changes'}
-          </button>
-          <Link href={`/marketplace/loads/${id}`}
-            className="text-sm text-neutral-400 hover:text-neutral-600 transition-colors">
-            Cancel
-          </Link>
-        </div>
+      </div>
+
+      <LoadFormSummary
+        fields={fields}
+        label={jobId ? `Editing ${jobId}` : 'Listing preview'}
+        actions={
+          <>
+            <button type="button" disabled={saving} onClick={handleSave}
+              className="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white transition-colors disabled:opacity-60 hover:enabled:bg-[#d93506]"
+              style={{ background: '#fc3f07' }}>
+              {saving ? (
+                <>
+                  <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  Saving…
+                </>
+              ) : 'Save changes'}
+            </button>
+            <Link href={`/marketplace/loads/${id}`} className="block py-1 text-center text-sm text-neutral-400 transition-colors hover:text-neutral-600">
+              Cancel
+            </Link>
+          </>
+        }
+      />
       </div>
     </div>
   );

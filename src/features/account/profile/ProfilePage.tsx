@@ -9,6 +9,7 @@ import { getRefreshToken, clearTokens } from '@/lib/api/tokens';
 import { ApiError } from '@/lib/api/client';
 import type { VerificationStatus, UserRole } from '@/lib/types/auth';
 import { ROLE_LABELS } from '@/lib/roles';
+import { ChangePasswordModal } from '@/features/account/change-password/ChangePasswordModal';
 
 // Editable fields — maps 1-to-1 with patchMe snake_case keys
 interface ProfileFields {
@@ -151,6 +152,8 @@ export default function ProfilePage() {
     if (saveState === 'saved' || saveState === 'error') setSaveState('idle');
   }
 
+  const [passwordOpen, setPasswordOpen] = useState(false);
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setSaveState('saving');
@@ -199,7 +202,7 @@ export default function ProfilePage() {
   // Loading state
   if (loadState === 'loading') {
     return (
-      <div className="mx-auto max-w-[600px] px-6 py-10">
+      <div className="page-container py-10">
         <Skeleton />
       </div>
     );
@@ -208,7 +211,7 @@ export default function ProfilePage() {
   // Load error state
   if (loadState === 'error') {
     return (
-      <div className="mx-auto max-w-[600px] px-6 py-10">
+      <div className="page-container py-10">
         <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5">
           <svg xmlns="http://www.w3.org/2000/svg" className="mt-0.5 h-4 w-4 shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
@@ -220,7 +223,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-[600px] space-y-6 px-6 py-10">
+    <div className="page-container space-y-6 py-10">
 
       {/* Page header */}
       <div className="flex items-start justify-between gap-4">
@@ -239,6 +242,7 @@ export default function ProfilePage() {
         </div>
       </div>
 
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       {/* Company info form */}
       <SectionCard title="Company information">
         <form onSubmit={handleSave} noValidate className="space-y-4">
@@ -256,23 +260,24 @@ export default function ProfilePage() {
               placeholder="+1 (555) 000-0000" />
           </div>
 
-          <Field id="address_line1" label="Street address"
-            value={fields.address_line1} onChange={(v) => setField('address_line1', v)}
-            placeholder="123 Main St" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field id="address_line1" label="Street address"
+              value={fields.address_line1} onChange={(v) => setField('address_line1', v)}
+              placeholder="123 Main St" />
+            <Field id="address_line2" label="Address line 2 (optional)"
+              value={fields.address_line2} onChange={(v) => setField('address_line2', v)}
+              placeholder="Suite 400" />
+          </div>
 
-          <Field id="address_line2" label="Address line 2 (optional)"
-            value={fields.address_line2} onChange={(v) => setField('address_line2', v)}
-            placeholder="Suite 400" />
-
-          <div className="grid grid-cols-2 gap-4">
-            <Field id="city" label="City"
-              value={fields.city} onChange={(v) => setField('city', v)} />
-            <div className="grid grid-cols-2 gap-3">
-              <Field id="state" label="State"
-                value={fields.state} onChange={(v) => setField('state', v)} placeholder="IL" />
-              <Field id="zip_code" label="ZIP"
-                value={fields.zip_code} onChange={(v) => setField('zip_code', v)} placeholder="60601" />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="col-span-2">
+              <Field id="city" label="City"
+                value={fields.city} onChange={(v) => setField('city', v)} />
             </div>
+            <Field id="state" label="State"
+              value={fields.state} onChange={(v) => setField('state', v)} placeholder="IL" />
+            <Field id="zip_code" label="ZIP"
+              value={fields.zip_code} onChange={(v) => setField('zip_code', v)} placeholder="60601" />
           </div>
 
           <Field id="website" label="Website (optional)" type="url"
@@ -319,22 +324,7 @@ export default function ProfilePage() {
         </form>
       </SectionCard>
 
-      {/* Password */}
-      <SectionCard title="Password & security">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm text-neutral-700">Password</p>
-            <p className="text-xs text-neutral-400 mt-0.5">Use the link to reset via email OTP.</p>
-          </div>
-          <Link
-            href="/profile/change-password"
-            className="rounded-xl border border-[#e0d5c8] px-4 py-2 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]"
-          >
-            Change password
-          </Link>
-        </div>
-      </SectionCard>
-
+      <aside className="space-y-6">
       {/* Verification status */}
       <SectionCard title="Verification status">
         <div className="flex items-start justify-between gap-4">
@@ -352,6 +342,23 @@ export default function ProfilePage() {
               Check status
             </Link>
           )}
+        </div>
+      </SectionCard>
+
+      {/* Password */}
+      <SectionCard title="Password & security">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm text-neutral-700">Password</p>
+            <p className="text-xs text-neutral-400 mt-0.5">Update it here; you stay signed in.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPasswordOpen(true)}
+            className="rounded-xl border border-[#e0d5c8] px-4 py-2 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]"
+          >
+            Change password
+          </button>
         </div>
       </SectionCard>
 
@@ -376,7 +383,10 @@ export default function ProfilePage() {
           </button>
         </div>
       </SectionCard>
+      </aside>
+      </div>
 
+      <ChangePasswordModal open={passwordOpen} onClose={() => setPasswordOpen(false)} />
     </div>
   );
 }

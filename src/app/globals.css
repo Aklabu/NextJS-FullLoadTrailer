@@ -61,3 +61,11 @@ body {
     padding-inline: 0;
   }
 }
+
+/* Date fields open their calendar from anywhere in the field (see DateInputClickFix) */
+input[type='date']:not(:disabled) {
+  cursor: pointer;
+}
+input[type='date']:not(:disabled)::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}

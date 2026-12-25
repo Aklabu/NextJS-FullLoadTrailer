@@ -94,7 +94,7 @@ export default function BrokerDashboardPage() {
   });
 
   return (
-    <div className="mx-auto max-w-[1200px] px-6 py-8">
+    <div className="page-container py-8">
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>

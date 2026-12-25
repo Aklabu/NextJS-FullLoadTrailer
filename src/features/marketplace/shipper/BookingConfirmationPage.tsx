@@ -20,15 +20,19 @@ function formatTs(iso: string) {
 
 function Skeleton() {
   return (
-    <div className="animate-pulse space-y-5 mx-auto max-w-[640px] px-6 py-10">
+    <div className="animate-pulse space-y-5 page-container py-10">
       <div className="flex flex-col items-center gap-4">
         <div className="h-16 w-16 rounded-full bg-neutral-100" />
         <div className="h-6 w-48 rounded bg-neutral-100" />
         <div className="h-8 w-64 rounded bg-neutral-100" />
       </div>
-      <div className="h-24 rounded-2xl bg-neutral-100" />
-      <div className="h-20 rounded-2xl bg-neutral-100" />
-      <div className="h-40 rounded-2xl bg-neutral-100" />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="space-y-5">
+          <div className="h-28 rounded-2xl bg-neutral-100" />
+          <div className="h-48 rounded-2xl bg-neutral-100" />
+        </div>
+        <div className="h-72 rounded-2xl bg-neutral-100" />
+      </div>
     </div>
   );
 }
@@ -100,7 +104,7 @@ export default function BookingConfirmationPage({ id }: Props) {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-[640px] px-6 py-10">
+      <div className="page-container py-10">
         <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5">
           <svg xmlns="http://www.w3.org/2000/svg" className="mt-0.5 h-4 w-4 shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
@@ -116,7 +120,7 @@ export default function BookingConfirmationPage({ id }: Props) {
   const b = booking;
 
   return (
-    <div className="mx-auto max-w-[640px] px-6 py-10">
+    <div className="page-container py-10">
 
       {/* Success banner */}
       <div className="mb-8 flex flex-col items-center text-center">
@@ -136,15 +140,18 @@ export default function BookingConfirmationPage({ id }: Props) {
         </p>
       </div>
 
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="space-y-5">
+      <div className="grid gap-5 sm:grid-cols-2">
       {/* Job ID card */}
-      <div className="mb-5 rounded-2xl border-2 border-[#fc3f07] bg-white p-5 text-center shadow-sm">
+      <div className="flex flex-col justify-center rounded-2xl border-2 border-[#fc3f07] bg-white p-5 text-center shadow-sm">
         <p className="text-xs font-semibold uppercase tracking-[1.5px] text-neutral-400">Master Job ID</p>
         <p className="mt-1 font-mono text-3xl font-bold text-neutral-900">{b.job_id}</p>
         <p className="mt-0.5 text-xs text-neutral-400">Booking ref: {b.booking_ref}</p>
       </div>
 
       {/* Agreed price */}
-      <div className="mb-5 rounded-2xl border border-[#e8e0d6] bg-white p-5 shadow-sm">
+      <div className="flex flex-col justify-center rounded-2xl border border-[#e8e0d6] bg-white p-5 shadow-sm">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[1px] text-neutral-400">Agreed rate</p>
@@ -156,8 +163,10 @@ export default function BookingConfirmationPage({ id }: Props) {
         </div>
       </div>
 
+      </div>
+
       {/* Route + dates */}
-      <div className="mb-5 rounded-2xl border border-[#e8e0d6] bg-white p-5 shadow-sm">
+      <div className="rounded-2xl border border-[#e8e0d6] bg-white p-5 shadow-sm">
         <h2 className="mb-4 text-sm font-semibold text-neutral-800" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>Load details</h2>
         <div className="space-y-3">
           <div className="flex items-center gap-3">
@@ -189,7 +198,7 @@ export default function BookingConfirmationPage({ id }: Props) {
       </div>
 
       {/* Both parties — contact info revealed post-booking */}
-      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[
           { role: 'Moving Company', party: b.shipper, icon: '📦' },
           { role: 'Carrier', party: b.carrier, icon: '🚚' },
@@ -205,27 +214,14 @@ export default function BookingConfirmationPage({ id }: Props) {
         ))}
       </div>
 
-      {/* Next steps */}
-      <div className="mb-6 rounded-2xl border border-[#f0c896] bg-[#fffbf5] p-5">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[1px] text-[#d93506]">What happens next</p>
-        <ul className="space-y-2.5">
-          {[
-            'Both parties have been notified by email with this confirmation.',
-            'Use in-platform messaging for any pre-pickup coordination.',
-            'The carrier will confirm pickup on the scheduled date.',
-            'After delivery, both parties can leave a review.',
-          ].map((step, i) => (
-            <li key={i} className="flex items-start gap-2.5 text-xs text-[#7a4a1a]">
-              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#fc3f07] text-[9px] font-bold text-white" aria-hidden="true">{i + 1}</span>
-              {step}
-            </li>
-          ))}
-        </ul>
+
       </div>
 
+      {/* Status, actions and next steps — beside the details on wide screens */}
+      <aside className="space-y-5 lg:sticky lg:top-6">
       {/* Completion status */}
       {b.status === 'completed' ? (
-        <div className="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
           <div className="flex items-start gap-3">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -239,7 +235,7 @@ export default function BookingConfirmationPage({ id }: Props) {
           </div>
         </div>
       ) : (b.completed_by_shipper || b.completed_by_carrier) ? (
-        <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
           <div className="flex items-start gap-3">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -257,7 +253,7 @@ export default function BookingConfirmationPage({ id }: Props) {
       ) : null}
 
       {completionError && (
-        <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5" role="alert">
+        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3.5" role="alert">
           <svg xmlns="http://www.w3.org/2000/svg" className="mt-0.5 h-4 w-4 shrink-0 text-red-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
           </svg>
@@ -266,14 +262,15 @@ export default function BookingConfirmationPage({ id }: Props) {
       )}
 
       {/* Actions */}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[#e8e0d6] bg-white p-5 shadow-sm">
+        <p className="text-[11px] font-bold uppercase tracking-[1.5px] text-neutral-400">Actions</p>
         {/* Mark as Completed button - show if job not fully completed and user hasn't marked it yet */}
         {b.status !== 'completed' && (
           <button
             type="button"
             onClick={handleComplete}
             disabled={completing}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 py-3 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex items-center justify-center gap-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 py-3 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {completing ? (
               <>
@@ -298,7 +295,7 @@ export default function BookingConfirmationPage({ id }: Props) {
         {b.status === 'completed' && (
           <Link
             href={`/jobs/${encodeURIComponent(b.job_id)}/review`}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
+            className="flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
             style={{ background: '#fc3f07' }}
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -309,19 +306,39 @@ export default function BookingConfirmationPage({ id }: Props) {
         )}
 
         <Link href={`/messages/new?recipient_id=${b.carrier.id}&recipient_name=${encodeURIComponent(b.carrier.company_name)}&recipient_role=carrier&job_id=${encodeURIComponent(b.job_id)}`}
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#e0d5c8] py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">
+          className="flex items-center justify-center gap-2 rounded-xl border border-[#e0d5c8] py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
           Message
         </Link>
         <button type="button" onClick={() => window.print()}
-          className="flex items-center gap-2 rounded-xl border border-[#e0d5c8] px-5 py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">
+          className="flex items-center justify-center gap-2 rounded-xl border border-[#e0d5c8] px-5 py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
           Print
         </button>
         <Link href="/marketplace/my-loads"
-          className="flex items-center gap-2 rounded-xl border border-[#e0d5c8] px-5 py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">
+          className="flex items-center justify-center gap-2 rounded-xl border border-[#e0d5c8] px-5 py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">
           Back to my loads
         </Link>
+      </div>
+
+      {/* Next steps */}
+      <div className="rounded-2xl border border-[#f0c896] bg-[#fffbf5] p-5">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[1px] text-[#d93506]">What happens next</p>
+        <ul className="space-y-2.5">
+          {[
+            'Both parties have been notified by email with this confirmation.',
+            'Use in-platform messaging for any pre-pickup coordination.',
+            'The carrier will confirm pickup on the scheduled date.',
+            'After delivery, both parties can leave a review.',
+          ].map((step, i) => (
+            <li key={i} className="flex items-start gap-2.5 text-xs text-[#7a4a1a]">
+              <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#fc3f07] text-[9px] font-bold text-white" aria-hidden="true">{i + 1}</span>
+              {step}
+            </li>
+          ))}
+        </ul>
+      </div>
+      </aside>
       </div>
 
     </div>
