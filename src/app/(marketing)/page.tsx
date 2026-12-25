@@ -1,4 +1,8 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { getAccessToken } from '@/lib/api/tokens';
+import { API_BASE } from '@/lib/api/client';
 import HeroSection from '@/features/public/homepage/HeroSection';
 import StatsBar from '@/features/public/homepage/StatsBar';
 import MethodologySection from '@/features/public/homepage/MethodologySection';
@@ -11,7 +15,26 @@ export const metadata: Metadata = {
     'Move beyond static bulletin boards. FullTrailerLoad connects verified shippers, brokers, and carriers through transparent bidding, binding rate confirmations, and vetted carrier trust.',
 };
 
-export default function HomePage() {
+// True only if the access-token cookie belongs to a live session. Checked against the API
+// (not just "cookie exists") so a stale or revoked token can't bounce the user to /dashboard.
+async function hasValidSession(): Promise<boolean> {
+  const token = getAccessToken((await cookies()).toString());
+  if (!token) return false;
+  try {
+    const res = await fetch(`${API_BASE}/api/accounts/me/`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+export default async function HomePage() {
+  // Signed-in users land on their dashboard instead of the marketing homepage
+  if (await hasValidSession()) redirect('/dashboard');
+
   return (
     <div className="min-h-screen bg-[#fdf6ee]">
       <div className="px-6 pt-8">
