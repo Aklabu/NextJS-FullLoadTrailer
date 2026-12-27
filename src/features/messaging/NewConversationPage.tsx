@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { sendMessage } from './api/messagingAPI';
 import { ApiError } from '@/lib/api/client';
+import { roleLabel } from '@/lib/roles';
 
 // Context labels shown in the banner above the compose form
 function contextLabel(params: URLSearchParams): { icon: string; text: string } | null {
@@ -13,10 +14,11 @@ function contextLabel(params: URLSearchParams): { icon: string; text: string } |
   const boardPostId = params.get('board_post_id');
   const jobId = params.get('job_id');
 
-  if (loadId) return { icon: '📦', text: `Re: Load ${jobId ?? loadId}` };
+  // Booking links send both job_id (shown) and load_id (links the conversation)
+  if (jobId) return { icon: '✅', text: `Re: Booking ${jobId}` };
+  if (loadId) return { icon: '📦', text: `Re: Load ${loadId}` };
   if (capacityId) return { icon: '🚚', text: `Re: Truck posting ${capacityId}` };
   if (boardPostId) return { icon: '📋', text: `Re: Board post ${boardPostId}` };
-  if (jobId) return { icon: '✅', text: `Re: Booking ${jobId}` };
   return null;
 }
 
@@ -26,7 +28,7 @@ export default function NewConversationPage() {
 
   const recipientId = searchParams.get('recipient_id') ?? '';
   const recipientName = searchParams.get('recipient_name') ?? recipientId;
-  const recipientRole = searchParams.get('recipient_role') ?? '';
+  const recipientRole = roleLabel(searchParams.get('recipient_role'));
   const loadId = searchParams.get('load_id') ?? undefined;
   const capacityId = searchParams.get('capacity_id') ?? undefined;
   const boardPostId = searchParams.get('board_post_id') ?? undefined;
@@ -95,7 +97,7 @@ export default function NewConversationPage() {
           Message {recipientName}
         </h1>
         {recipientRole && (
-          <p className="mt-1 text-sm capitalize text-neutral-400">{recipientRole}</p>
+          <p className="mt-1 text-sm text-neutral-400">{recipientRole}</p>
         )}
       </div>
 
@@ -117,7 +119,7 @@ export default function NewConversationPage() {
           </div>
           <div>
             <p className="text-sm font-semibold text-neutral-800">{recipientName}</p>
-            {recipientRole && <p className="text-xs capitalize text-neutral-400">{recipientRole}</p>}
+            {recipientRole && <p className="text-xs text-neutral-400">{recipientRole}</p>}
           </div>
         </div>
 

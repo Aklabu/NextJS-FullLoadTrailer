@@ -3,8 +3,9 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { getBooking, completeBooking, type BookingDetail } from '@/features/marketplace/api/bookingApi';
+import { getBooking, completeBooking, type BookingDetail, type BookingParty } from '@/features/marketplace/api/bookingApi';
 import { ApiError } from '@/lib/api/client';
+import { roleLabel } from '@/lib/roles';
 
 interface Props {
   id: string;
@@ -16,6 +17,25 @@ function formatDate(iso: string) {
 
 function formatTs(iso: string) {
   return new Date(iso).toLocaleString('en-US', { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+// The other party on the booking — the carrier messages the mover/broker and vice versa
+function counterpartyOf(b: BookingDetail): BookingParty | null {
+  if (b.viewer_side === 'carrier') return b.shipper;
+  if (b.viewer_side === 'shipper') return b.carrier;
+  return null;
+}
+
+// Opens a conversation with the other party, tied to this booking's load
+function messageHref(b: BookingDetail, party: BookingParty): string {
+  const params = new URLSearchParams({
+    recipient_id: party.id,
+    recipient_name: party.company_name,
+    recipient_role: party.role,
+    load_id: b.load.id,
+    job_id: b.job_id,
+  });
+  return `/messages/new?${params.toString()}`;
 }
 
 function Skeleton() {
@@ -118,6 +138,7 @@ export default function BookingConfirmationPage({ id }: Props) {
   if (!booking) return null;
 
   const b = booking;
+  const counterparty = counterpartyOf(b);
 
   return (
     <div className="page-container py-10">
@@ -200,7 +221,7 @@ export default function BookingConfirmationPage({ id }: Props) {
       {/* Both parties — contact info revealed post-booking */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[
-          { role: 'Moving Company', party: b.shipper, icon: '📦' },
+          { role: roleLabel(b.shipper.role) || 'Moving Company', party: b.shipper, icon: '📦' },
           { role: 'Carrier', party: b.carrier, icon: '🚚' },
         ].map(({ role, party, icon }) => (
           <div key={role} className="rounded-2xl border border-[#e8e0d6] bg-white p-4 shadow-sm">
@@ -305,19 +326,22 @@ export default function BookingConfirmationPage({ id }: Props) {
           </Link>
         )}
 
-        <Link href={`/messages/new?recipient_id=${b.carrier.id}&recipient_name=${encodeURIComponent(b.carrier.company_name)}&recipient_role=carrier&job_id=${encodeURIComponent(b.job_id)}`}
-          className="flex items-center justify-center gap-2 rounded-xl border border-[#e0d5c8] py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
-          Message
-        </Link>
+        {counterparty && (
+          <Link href={messageHref(b, counterparty)}
+            className="flex items-center justify-center gap-2 rounded-xl border border-[#e0d5c8] py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+            Message {counterparty.company_name}
+          </Link>
+        )}
         <button type="button" onClick={() => window.print()}
           className="flex items-center justify-center gap-2 rounded-xl border border-[#e0d5c8] px-5 py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
           Print
         </button>
-        <Link href="/marketplace/my-loads"
+        {/* Carriers came from their bids; movers and brokers from their posted loads */}
+        <Link href={b.viewer_side === 'carrier' ? '/marketplace/carrier/my-bids' : '/marketplace/my-loads'}
           className="flex items-center justify-center gap-2 rounded-xl border border-[#e0d5c8] px-5 py-3 text-sm font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">
-          Back to my loads
+          {b.viewer_side === 'carrier' ? 'Back to my bids' : 'Back to my loads'}
         </Link>
       </div>
 

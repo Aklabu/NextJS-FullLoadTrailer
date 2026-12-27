@@ -6,13 +6,16 @@
 import { apiFetch } from '@/lib/api/client';
 
 export interface BookingParty {
-  id: string;
+  id: string; // company id — used as recipient_id when messaging
   company_name: string;
+  // The shipper side may be a moving company ('shipper') or a household goods broker
+  role: 'shipper' | 'broker' | 'carrier';
   email: string;
   phone: string;
 }
 
 export interface BookingLoad {
+  id: string; // links a booking conversation to its load
   origin: string;
   destination: string;
   pickup_date: string;
@@ -34,6 +37,8 @@ export interface BookingDetail {
   load: BookingLoad;
   shipper: BookingParty;
   carrier: BookingParty;
+  // Which party the signed-in user is — the other one is who they message
+  viewer_side: 'shipper' | 'carrier' | null;
 }
 
 export interface GetBookingResponse {
