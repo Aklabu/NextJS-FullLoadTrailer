@@ -10,16 +10,6 @@ import { ROLE_LABELS } from '@/lib/roles';
 
 type Tab = 'direct' | 'community';
 
-const JOB_STATUS_STYLES: Record<string, { bg: string; text: string }> = {
-  bidding:   { bg: '#fff7ed', text: '#d93506' },
-  booked:    { bg: '#d1fae5', text: '#065f46' },
-  completed: { bg: '#f0fdf4', text: '#15803d' },
-  open:      { bg: '#e0f2fe', text: '#0369a1' },
-  active:    { bg: '#e0f2fe', text: '#0369a1' },
-};
-
-// Job chips shown per inbox card before collapsing into "+N more jobs"
-const MAX_JOB_CHIPS = 3;
 
 
 function timeAgo(iso: string) {
@@ -105,9 +95,6 @@ function DirectTab({ search, setSearch }: { search: string; setSearch: (v: strin
       ) : (
         <div className="space-y-2" role="list" aria-label="Direct conversations">
           {conversations.map((c) => {
-            // One chat per company — show the jobs discussed in it, most recent first
-            const shownJobs = c.jobs.slice(0, MAX_JOB_CHIPS);
-            const moreJobs = c.jobs.length - shownJobs.length;
             return (
               <Link
                 key={c.id}
@@ -135,24 +122,6 @@ function DirectTab({ search, setSearch }: { search: string; setSearch: (v: strin
                         </p>
                         <span className="text-[10px] text-neutral-400">{ROLE_LABELS[c.counterparty.role] ?? c.counterparty.role}</span>
                       </div>
-                      {shownJobs.length > 0 && (
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                          {shownJobs.map((job) => {
-                            const statusStyle = JOB_STATUS_STYLES[job.status] ?? { bg: '#f5f5f5', text: '#737373' };
-                            return (
-                              <span key={job.job_id} className="flex items-center gap-1.5">
-                                <span className="text-xs font-mono text-neutral-400">{job.job_id}</span>
-                                <span className="rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[1px]" style={{ background: statusStyle.bg, color: statusStyle.text }}>
-                                  {job.status}
-                                </span>
-                              </span>
-                            );
-                          })}
-                          {moreJobs > 0 && (
-                            <span className="text-[11px] text-neutral-400">+{moreJobs} more {moreJobs === 1 ? 'job' : 'jobs'}</span>
-                          )}
-                        </div>
-                      )}
                     </div>
                     {c.last_message_at && (
                       <span className="shrink-0 text-[11px] text-neutral-400">{timeAgo(c.last_message_at)}</span>
