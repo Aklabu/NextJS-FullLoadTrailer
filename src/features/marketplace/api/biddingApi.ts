@@ -153,7 +153,7 @@ export async function withdrawBid(loadId: string): Promise<WithdrawBidResponse> 
 // GET /marketplace/carrier/my-bids/
 // Returns the carrier's bids grouped by tab.
 
-export type MyBidsTab = 'active' | 'won' | 'lost' | 'withdrawn';
+export type MyBidsTab = 'all' | 'active' | 'won' | 'lost' | 'withdrawn';
 
 export interface MyBidListItem {
   id: string;
@@ -172,6 +172,7 @@ export interface MyBidListItem {
 }
 
 export interface MyBidsCounts {
+  all: number;
   active: number;
   won: number;
   lost: number;
@@ -183,13 +184,19 @@ export interface GetMyBidsResponse {
   message: string;
   data: {
     counts: MyBidsCounts;
+    // Paging for the selected tab — 10 bids per page; counts above stay totals
+    count: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
     bids: MyBidListItem[];
   };
 }
 
-export async function getMyBids(tab?: MyBidsTab): Promise<GetMyBidsResponse> {
-  const query = tab ? `?tab=${tab}` : '';
-  return apiFetch<GetMyBidsResponse>(`/api/marketplace/carrier/my-bids/${query}`);
+export async function getMyBids(tab?: MyBidsTab, page = 1): Promise<GetMyBidsResponse> {
+  const params = new URLSearchParams({ page: String(page) });
+  if (tab) params.set('tab', tab);
+  return apiFetch<GetMyBidsResponse>(`/api/marketplace/carrier/my-bids/?${params}`);
 }
 
 // POST /marketplace/loads/{load_id}/bids/mine/accept-counter/

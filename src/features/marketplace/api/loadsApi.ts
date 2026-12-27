@@ -108,19 +108,28 @@ export interface MyLoadsResponse {
   message: string;
   data: {
     stats: LoadStats;
+    // Loads per status tab across all the poster's loads
+    counts: Record<LoadStatusFilter, number>;
+    // Paging for the selected tab and search — 10 loads per page
+    count: number;
+    page: number;
+    page_size: number;
+    total_pages: number;
     loads: LoadListItem[];
   };
 }
 
 // Fetch the authenticated shipper/broker's posted loads.
-// Pass status to filter, q to search by job ID / route.
+// Pass status to filter, q to search by job ID / route, page for the next 10.
 export async function getMyLoads(params?: {
   status?: LoadStatusFilter;
   q?: string;
+  page?: number;
 }): Promise<MyLoadsResponse> {
   const qs = new URLSearchParams();
   if (params?.status && params.status !== 'all') qs.set('status', params.status);
   if (params?.q) qs.set('q', params.q);
+  if (params?.page && params.page > 1) qs.set('page', String(params.page));
   const query = qs.toString() ? `?${qs.toString()}` : '';
   return apiFetch<MyLoadsResponse>(`/api/marketplace/my-loads/${query}`);
 }

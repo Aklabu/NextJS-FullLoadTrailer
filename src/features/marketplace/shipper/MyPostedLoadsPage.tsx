@@ -117,6 +117,9 @@ export default function MyPostedLoadsPage() {
 
   const [loads, setLoads] = useState<LoadListItem[]>([]);
   const [stats, setStats] = useState({ total: 0, active_bids: 0, booked: 0, completed: 0 });
+  const [tabCounts, setTabCounts] = useState<Record<LoadStatusFilter, number>>({ all: 0, open: 0, bidding: 0, booked: 0, completed: 0, expired: 0 });
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [activeTab, setActiveTab] = useState<LoadStatusFilter>('all');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -125,7 +128,8 @@ export default function MyPostedLoadsPage() {
 
   // Debounce search so we don't fire on every keystroke
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search), 400);
+    // A new search starts again from page 1
+    const t = setTimeout(() => { setDebouncedSearch(search); setPage(1); }, 400);
     return () => clearTimeout(t);
   }, [search]);
 
@@ -133,9 +137,13 @@ export default function MyPostedLoadsPage() {
     setLoading(true);
     setLoadError('');
     try {
-      const res = await getMyLoads({ status: activeTab, q: debouncedSearch || undefined });
+      const res = await getMyLoads({ status: activeTab, q: debouncedSearch || undefined, page });
       setLoads(res.data.loads);
       setStats(res.data.stats);
+      setTabCounts(res.data.counts);
+      setTotalPages(res.data.total_pages);
+      // The server falls back to the last page when this one no longer exists
+      setPage(res.data.page);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         router.push('/auth/login');
@@ -149,19 +157,19 @@ export default function MyPostedLoadsPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, debouncedSearch, router]);
+  }, [activeTab, debouncedSearch, page, router]);
 
   useEffect(() => { fetchLoads(); }, [fetchLoads]);
 
-  // Tab counts come from server stats for 'all', otherwise from filtered results length
-  const tabCounts: Record<string, number> = {
-    all: stats.total,
-    open: loads.filter((l) => l.status === 'open').length,
-    bidding: loads.filter((l) => l.status === 'bidding').length,
-    booked: stats.booked,
-    completed: stats.completed,
-    expired: loads.filter((l) => l.status === 'expired').length,
-  };
+  function handleTabChange(tab: LoadStatusFilter) {
+    setActiveTab(tab);
+    setPage(1);
+  }
+
+  function handlePageChange(n: number) {
+    setPage(n);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   return (
     <div className="page-container py-8">
@@ -233,7 +241,7 @@ export default function MyPostedLoadsPage() {
         {STATUS_TABS.map((t) => (
           <button
             key={t.key} type="button" role="tab" aria-selected={activeTab === t.key}
-            onClick={() => setActiveTab(t.key)}
+            onClick={() => handleTabChange(t.key)}
             className="flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-medium transition-colors"
             style={{
               borderColor: activeTab === t.key ? '#fc3f07' : '#e8e0d6',
@@ -281,6 +289,20 @@ export default function MyPostedLoadsPage() {
       ) : (
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           {loads.map((l) => <LoadCard key={l.id} load={l} />)}
+        </div>
+      )}
+
+      {!loading && totalPages > 1 && (
+        <div className="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
+          <button type="button" onClick={() => handlePageChange(Math.max(1, page - 1))} disabled={page === 1}
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e0d5c8] text-sm text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07] disabled:opacity-40" aria-label="Previous page">‹</button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <button key={n} type="button" onClick={() => handlePageChange(n)} aria-current={n === page ? 'page' : undefined}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border text-sm font-medium transition-colors"
+              style={{ borderColor: n === page ? '#fc3f07' : '#e0d5c8', background: n === page ? '#fc3f07' : '#fff', color: n === page ? '#fff' : '#525252' }}>{n}</button>
+          ))}
+          <button type="button" onClick={() => handlePageChange(Math.min(totalPages, page + 1))} disabled={page === totalPages}
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e0d5c8] text-sm text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07] disabled:opacity-40" aria-label="Next page">›</button>
         </div>
       )}
     </div>

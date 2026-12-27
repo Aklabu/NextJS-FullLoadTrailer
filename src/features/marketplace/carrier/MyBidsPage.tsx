@@ -11,6 +11,7 @@ import CarrierSubNav from './CarrierSubNav';
 type BidTab = MyBidsTab;
 
 const TABS: { key: BidTab; label: string }[] = [
+  { key: 'all', label: 'All' },
   { key: 'active', label: 'Active' },
   { key: 'won', label: 'Won' },
   { key: 'lost', label: 'Lost' },
@@ -115,19 +116,26 @@ export default function MyBidsPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<BidTab>('active');
   const [bids, setBids] = useState<MyBidListItem[]>([]);
-  const [counts, setCounts] = useState({ active: 0, won: 0, lost: 0, withdrawn: 0 });
+  const [counts, setCounts] = useState({ all: 0, active: 0, won: 0, lost: 0, withdrawn: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [withdrawing, setWithdrawing] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  // Bumped to refetch the current page, e.g. after a withdraw
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     async function load() {
       setLoading(true);
       setError('');
       try {
-        const res = await getMyBids(activeTab);
+        const res = await getMyBids(activeTab, page);
         setBids(res.data.bids);
         setCounts(res.data.counts);
+        setTotalPages(res.data.total_pages);
+        // The server falls back to the last page when this one no longer exists
+        setPage(res.data.page);
       } catch (err) {
         if (err instanceof ApiError) {
           if (err.status === 401) { router.push('/auth/login'); return; }
@@ -140,14 +148,24 @@ export default function MyBidsPage() {
       }
     }
     load();
-  }, [activeTab, router]);
+  }, [activeTab, page, reloadKey, router]);
+
+  function handleTabChange(tab: BidTab) {
+    setActiveTab(tab);
+    setPage(1);
+  }
+
+  function handlePageChange(n: number) {
+    setPage(n);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   async function handleWithdraw(bidId: string, loadId: string) {
     setWithdrawing(bidId);
     try {
       await withdrawBid(loadId);
-      setBids((prev) => prev.filter((b) => b.id !== bidId));
-      setCounts((prev) => ({ ...prev, active: Math.max(0, prev.active - 1), withdrawn: prev.withdrawn + 1 }));
+      // Refetch so the page refills and the tab counts stay right
+      setReloadKey((k) => k + 1);
     } catch (err) {
       const msg = err instanceof ApiError ? err.message : 'Unable to withdraw bid. Please try again.';
       setError(msg);
@@ -171,7 +189,7 @@ export default function MyBidsPage() {
       <div className="mb-5 flex flex-wrap gap-2" role="tablist">
         {TABS.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={activeTab === t.key}
-            onClick={() => setActiveTab(t.key)}
+            onClick={() => handleTabChange(t.key)}
             className="flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-medium transition-colors"
             style={{ borderColor: activeTab === t.key ? '#fc3f07' : '#e8e0d6', background: activeTab === t.key ? '#fff8f2' : '#fff', color: activeTab === t.key ? '#d93506' : '#737373' }}>
             {t.label}
@@ -199,10 +217,10 @@ export default function MyBidsPage() {
       ) : bids.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#e0d5c8] bg-white py-16 text-center">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl text-2xl" style={{ background: '#f3ede4' }} aria-hidden="true">
-            {activeTab === 'active' ? '⚡' : activeTab === 'won' ? '🏆' : activeTab === 'lost' ? '📉' : '↩️'}
+            {activeTab === 'all' ? '📋' : activeTab === 'active' ? '⚡' : activeTab === 'won' ? '🏆' : activeTab === 'lost' ? '📉' : '↩️'}
           </div>
-          <p className="text-base font-medium text-neutral-700">No {activeTab} bids</p>
-          {activeTab === 'active' && (
+          <p className="text-base font-medium text-neutral-700">{activeTab === 'all' ? 'No bids yet' : `No ${activeTab} bids`}</p>
+          {(activeTab === 'all' || activeTab === 'active') && (
             <Link href="/marketplace/carrier/loads" className="mt-5 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]" style={{ background: '#fc3f07' }}>
               Browse loads →
             </Link>
@@ -211,6 +229,20 @@ export default function MyBidsPage() {
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-2">
           {bids.map((b) => <BidRow key={b.id} bid={b} onWithdraw={handleWithdraw} withdrawing={withdrawing} />)}
+        </div>
+      )}
+
+      {!loading && totalPages > 1 && (
+        <div className="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
+          <button type="button" onClick={() => handlePageChange(Math.max(1, page - 1))} disabled={page === 1}
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e0d5c8] text-sm text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07] disabled:opacity-40" aria-label="Previous page">‹</button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <button key={n} type="button" onClick={() => handlePageChange(n)} aria-current={n === page ? 'page' : undefined}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border text-sm font-medium transition-colors"
+              style={{ borderColor: n === page ? '#fc3f07' : '#e0d5c8', background: n === page ? '#fc3f07' : '#fff', color: n === page ? '#fff' : '#525252' }}>{n}</button>
+          ))}
+          <button type="button" onClick={() => handlePageChange(Math.min(totalPages, page + 1))} disabled={page === totalPages}
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#e0d5c8] text-sm text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07] disabled:opacity-40" aria-label="Next page">›</button>
         </div>
       )}
     </div>
