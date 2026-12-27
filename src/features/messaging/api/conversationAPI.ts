@@ -2,11 +2,11 @@
 // All endpoints require a valid JWT (handled by apiFetch).
 
 import { apiFetch } from '@/lib/api/client';
-import type { MessageAttachment, ConversationCounterparty } from './messagingAPI';
+import type { MessageAttachment, ConversationCounterparty, MessageJobTag } from './messagingAPI';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-// Job context pinned to the top of a conversation thread
+// A job discussed in this conversation
 export interface ConversationJob {
   job_id: string;
   origin: string;
@@ -19,13 +19,14 @@ export interface ConversationJob {
 // Full conversation header returned inside the thread response
 export interface ConversationDetail {
   id: string;
-  job: ConversationJob | null;
+  // Every job discussed with this company, most recent first
+  jobs: ConversationJob[];
   counterparty: ConversationCounterparty;
 }
 
 // A single message in the thread — status is broader than SentMessage to support
 // optimistic UI states ('sending' / 'error') on the conversation page
-export interface ThreadMessage {
+export interface ThreadMessage extends MessageJobTag {
   id: string;
   sender_id: string;
   sender_name: string;

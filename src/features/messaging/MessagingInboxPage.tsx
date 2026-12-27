@@ -18,6 +18,9 @@ const JOB_STATUS_STYLES: Record<string, { bg: string; text: string }> = {
   active:    { bg: '#e0f2fe', text: '#0369a1' },
 };
 
+// Job chips shown per inbox card before collapsing into "+N more jobs"
+const MAX_JOB_CHIPS = 3;
+
 
 function timeAgo(iso: string) {
   const diff = Date.now() - new Date(iso).getTime();
@@ -97,12 +100,14 @@ function DirectTab({ search, setSearch }: { search: string; setSearch: (v: strin
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#e0d5c8] bg-white py-16 text-center">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl text-2xl" style={{ background: '#f3ede4' }} aria-hidden="true">💬</div>
           <p className="text-base font-medium text-neutral-700">{search ? 'No conversations match your search.' : 'No conversations yet.'}</p>
-          <p className="mt-1 text-sm text-neutral-400">Conversations are created when you message a counterparty on a job.</p>
+          <p className="mt-1 text-sm text-neutral-400">Each company you message gets one conversation, covering all your jobs with them.</p>
         </div>
       ) : (
         <div className="space-y-2" role="list" aria-label="Direct conversations">
           {conversations.map((c) => {
-            const statusStyle = c.job_status ? (JOB_STATUS_STYLES[c.job_status] ?? { bg: '#f5f5f5', text: '#737373' }) : null;
+            // One chat per company — show the jobs discussed in it, most recent first
+            const shownJobs = c.jobs.slice(0, MAX_JOB_CHIPS);
+            const moreJobs = c.jobs.length - shownJobs.length;
             return (
               <Link
                 key={c.id}
@@ -130,13 +135,21 @@ function DirectTab({ search, setSearch }: { search: string; setSearch: (v: strin
                         </p>
                         <span className="text-[10px] text-neutral-400">{ROLE_LABELS[c.counterparty.role] ?? c.counterparty.role}</span>
                       </div>
-                      {c.job_id && (
-                        <div className="mt-0.5 flex items-center gap-2">
-                          <span className="text-xs font-mono text-neutral-400">{c.job_id}</span>
-                          {statusStyle && c.job_status && (
-                            <span className="rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[1px]" style={{ background: statusStyle.bg, color: statusStyle.text }}>
-                              {c.job_status}
-                            </span>
+                      {shownJobs.length > 0 && (
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                          {shownJobs.map((job) => {
+                            const statusStyle = JOB_STATUS_STYLES[job.status] ?? { bg: '#f5f5f5', text: '#737373' };
+                            return (
+                              <span key={job.job_id} className="flex items-center gap-1.5">
+                                <span className="text-xs font-mono text-neutral-400">{job.job_id}</span>
+                                <span className="rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[1px]" style={{ background: statusStyle.bg, color: statusStyle.text }}>
+                                  {job.status}
+                                </span>
+                              </span>
+                            );
+                          })}
+                          {moreJobs > 0 && (
+                            <span className="text-[11px] text-neutral-400">+{moreJobs} more {moreJobs === 1 ? 'job' : 'jobs'}</span>
                           )}
                         </div>
                       )}

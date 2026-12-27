@@ -11,15 +11,27 @@ import { ApiError } from '@/lib/api/client';
 import { getMe } from '@/features/auth/api/authApi';
 import type { ThreadMessage, ConversationDetail } from './api/conversationAPI';
 import type { WsStatus } from './api/wsMessagingAPI';
+import type { MessageJobTag } from './api/messagingAPI';
 import { ROLE_LABELS } from '@/lib/roles';
 
-const JOB_STATUS_STYLES: Record<string, { bg: string; text: string }> = {
-  bidding:   { bg: '#fff7ed', text: '#d93506' },
-  booked:    { bg: '#d1fae5', text: '#065f46' },
-  completed: { bg: '#f0fdf4', text: '#15803d' },
-  open:      { bg: '#e0f2fe', text: '#0369a1' },
-  active:    { bg: '#e0f2fe', text: '#0369a1' },
-};
+// One conversation holds every job with this company — a message sent from a job's page says which job it is about
+function jobTagLabel(m: MessageJobTag): string | null {
+  if (m.job_id) return `Job ${m.job_id}`;
+  if (m.capacity_id) return 'Truck posting';
+  if (m.board_post_id) return 'Board post';
+  return null;
+}
+
+// Regular messages (typed in the thread) carry no job and show no tag
+function JobTag({ message, onBrand }: { message: MessageJobTag; onBrand: boolean }) {
+  const label = jobTagLabel(message);
+  if (!label) return null;
+  return (
+    <span className={`mb-1.5 inline-block rounded-md px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.5px] ${onBrand ? 'bg-white/20 text-white' : 'bg-[#fff0e0] text-[#d93506]'}`}>
+      {label}
+    </span>
+  );
+}
 
 const WS_STATUS_STYLES: Record<WsStatus, { color: string; label: string }> = {
   connecting: { color: '#f59e0b', label: 'Connecting…' },
@@ -198,7 +210,12 @@ export default function ConversationPage({ conversationId }: Props) {
     setSendError(null);
 
     const tempId = createTempId();
+    // Replies in the thread are regular messages — no job attached
     const optimistic: ThreadMessage = {
+      job_id: null,
+      load_id: null,
+      capacity_id: null,
+      board_post_id: null,
       id: tempId,
       sender_id: currentUserId ?? '',
       sender_name: currentUserName ?? 'You',
@@ -231,9 +248,7 @@ export default function ConversationPage({ conversationId }: Props) {
     }
   }
 
-  const job = conversation?.job ?? null;
   const counterparty = conversation?.counterparty;
-  const jobStyle = job?.status ? (JOB_STATUS_STYLES[job.status] ?? { bg: '#f5f5f5', text: '#737373' }) : null;
   const grouped = groupByDay(messages);
   const wsStyle = WS_STATUS_STYLES[wsStatus];
 
@@ -318,7 +333,8 @@ export default function ConversationPage({ conversationId }: Props) {
                         className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${isMe ? 'rounded-tr-sm text-white' : 'rounded-tl-sm border border-[#f0ece6] bg-[#fafaf8] text-neutral-800'}`}
                         style={{ background: isMe ? '#fc3f07' : undefined }}
                       >
-                        {m.body}
+                        <JobTag message={m} onBrand={isMe} />
+                        {m.body && <p className="whitespace-pre-wrap">{m.body}</p>}
                         {m.attachments.length > 0 && (
                           <div className="mt-2 space-y-1">
                             {m.attachments.map((a) => (
@@ -391,9 +407,7 @@ export default function ConversationPage({ conversationId }: Props) {
               : <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>}
           </button>
         </form>
-        {job && (
-          <p className="mt-2 text-[10px] text-neutral-400">Messages stay on-platform and are tied to job {job.job_id}.</p>
-        )}
+        <p className="mt-2 text-[10px] text-neutral-400">All your conversations with {counterparty?.company_name ?? 'this company'} live in this one chat — messages sent about a job show its Job ID.</p>
       </div>
 
     </div>

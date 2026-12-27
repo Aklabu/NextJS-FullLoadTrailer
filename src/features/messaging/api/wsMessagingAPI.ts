@@ -7,14 +7,14 @@
 
 import { getAccessToken } from '@/lib/api/tokens';
 import { endReplacedSession, SESSION_REPLACED_CLOSE_CODE } from '@/lib/api/session';
-import type { MessageAttachment } from './messagingAPI';
+import type { MessageAttachment, MessageJobTag } from './messagingAPI';
 import type { CommunityMessage } from './groupMessagingAPI';
 
 const RECONNECT_MIN_MS = 1000;
 const RECONNECT_MAX_MS = 30000;
 
 // Shape of a direct message pushed from the server
-export interface WsIncomingMessage {
+export interface WsIncomingMessage extends MessageJobTag {
   id: string;
   sender_id: string;
   sender_name: string;

@@ -14,8 +14,17 @@ export interface MessageAttachment {
   size: number; // bytes
 }
 
+// The job (or posting) a direct message is about — shown as a tag at the top of the message.
+// One conversation holds every job with the same company, so each message carries its own.
+export interface MessageJobTag {
+  job_id: string | null;
+  load_id: string | null;
+  capacity_id: string | null;
+  board_post_id: string | null;
+}
+
 // A message as returned by the API after a successful send
-export interface SentMessage {
+export interface SentMessage extends MessageJobTag {
   id: string;
   sender_id: string;
   sender_name: string;
@@ -42,34 +51,31 @@ interface SendMessageApiResponse {
 // client_id is echoed in the live broadcast so the sender can match its pending copy.
 // Exactly one of conversation_id or recipient_id must be provided.
 // At least one of body or attachments must be present.
-export type SendMessagePayload = { client_id?: string } & (
+// The optional context (at most one) tags this message with its job; leave all unset for a general message.
+export type SendMessagePayload = {
+  client_id?: string;
+  load_id?: string;
+  capacity_id?: string;
+  board_post_id?: string;
+  body?: string;
+  attachments?: File[];
+} & (
   | {
       // Mode A — reply in an existing conversation
       conversation_id: string;
       recipient_id?: never;
-      load_id?: never;
-      capacity_id?: never;
-      board_post_id?: never;
-      body?: string;
-      attachments?: File[];
     }
   | {
-      // Mode B — start a new conversation with a company
+      // Mode B — message a company; reuses the one conversation with them if it exists
       recipient_id: string;
       conversation_id?: never;
-      // optional context links (at most one should be set)
-      load_id?: string;
-      capacity_id?: string;
-      board_post_id?: string;
-      body?: string;
-      attachments?: File[];
     }
 );
 
 // ─── POST /api/messages/send/ ────────────────────────────────────────────────
 
-// Send a direct message. Creates a new conversation when recipient_id is provided,
-// or appends to an existing one when conversation_id is provided.
+// Send a direct message. With recipient_id it goes to the one conversation with that company
+// (created on first contact); with conversation_id it is a reply in that thread.
 //
 // Throws ApiError on:
 //   400 — neither conversation_id nor recipient_id supplied
@@ -82,10 +88,10 @@ export async function sendMessage(payload: SendMessagePayload): Promise<SendMess
     form.append('conversation_id', payload.conversation_id);
   } else if (payload.recipient_id) {
     form.append('recipient_id', payload.recipient_id);
-    if (payload.load_id) form.append('load_id', payload.load_id);
-    if (payload.capacity_id) form.append('capacity_id', payload.capacity_id);
-    if (payload.board_post_id) form.append('board_post_id', payload.board_post_id);
   }
+  if (payload.load_id) form.append('load_id', payload.load_id);
+  if (payload.capacity_id) form.append('capacity_id', payload.capacity_id);
+  if (payload.board_post_id) form.append('board_post_id', payload.board_post_id);
 
   if (payload.client_id) form.append('client_id', payload.client_id);
   if (payload.body) form.append('body', payload.body);
@@ -112,11 +118,16 @@ export interface ConversationCounterparty {
   verification_status: string;
 }
 
+// A job discussed in a conversation, most recent first in the inbox card
+export interface ConversationJobSummary {
+  job_id: string;
+  status: string;
+}
+
 export interface ConversationSummary {
   id: string;
   counterparty: ConversationCounterparty;
-  job_id: string | null;
-  job_status: string | null;
+  jobs: ConversationJobSummary[];
   last_message: string | null;
   last_message_at: string | null;
   unread_count: number;
