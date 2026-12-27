@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { getBooking, completeBooking, type BookingDetail, type BookingParty } from '@/features/marketplace/api/bookingApi';
+import { getBooking, completeBooking, type BookingDetail, type BookingParty, type JobDetails } from '@/features/marketplace/api/bookingApi';
 import { ApiError } from '@/lib/api/client';
 import { roleLabel } from '@/lib/roles';
 
@@ -36,6 +36,114 @@ function messageHref(b: BookingDetail, party: BookingParty): string {
     job_id: b.job_id,
   });
   return `/messages/new?${params.toString()}`;
+}
+
+// 'HH:MM:SS' -> '8:00 AM'
+function formatTime(t: string) {
+  const [h, m] = t.split(':').map(Number);
+  return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+
+function StopDetails({ label, badge, badgeClass, d, stop }: {
+  label: string; badge: string; badgeClass: string; d: JobDetails; stop: 'pickup' | 'delivery';
+}) {
+  const from = d[`${stop}_time_from`];
+  const to = d[`${stop}_time_to`];
+  const contact = [d[`${stop}_contact_name`], d[`${stop}_contact_phone`]].filter(Boolean).join(' · ');
+  return (
+    <div className="flex items-start gap-3">
+      <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${badgeClass}`} aria-hidden="true">{badge}</div>
+      <div className="min-w-0">
+        <p className="text-[10px] text-neutral-400">
+          {label} · {formatDate(d[`${stop}_date`])} · {formatTime(from)}{to ? ` – ${formatTime(to)}` : ''}
+        </p>
+        <p className="text-sm font-semibold text-neutral-800">{d[`${stop}_address`]}</p>
+        <p className="text-xs text-neutral-500">{d[`${stop}_city`]}, {d[`${stop}_state`]} {d[`${stop}_zip`]}</p>
+        {contact && <p className="mt-0.5 text-xs text-neutral-500">Contact: {contact}</p>}
+      </div>
+    </div>
+  );
+}
+
+// The full job details — either party can send or edit them until the job is completed
+function JobDetailsCard({ b }: { b: BookingDetail }) {
+  const d = b.job_details;
+  const other = b.viewer_side === 'carrier' ? b.shipper : b.carrier;
+  const formHref = `/marketplace/booking/${b.id}/job-details`;
+  const canEdit = !!b.viewer_side && b.status !== 'completed';
+  // The first save stamps both times a moment apart, so only a later save counts as an update
+  const wasUpdated = !!d && new Date(d.updated_at).getTime() - new Date(d.submitted_at).getTime() > 5000;
+
+  if (!d) {
+    return (
+      <div className="rounded-2xl border-2 border-dashed border-[#f0c896] bg-[#fffbf5] p-5">
+        <h2 className="text-sm font-semibold text-neutral-800" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>Job details</h2>
+        <p className="mt-1 text-xs text-[#7a4a1a]">
+          Not sent yet. Share the full job with {other.company_name}: exact pickup and delivery addresses, dates and times, the shipment and any special instructions. You&apos;ll be notified if they send them first.
+        </p>
+        {canEdit && (
+          <Link href={formHref}
+            className="mt-4 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#d93506]"
+            style={{ background: '#fc3f07' }}>
+            Submit job details →
+          </Link>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-[#e8e0d6] bg-white p-5 shadow-sm">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-sm font-semibold text-neutral-800" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}>Job details</h2>
+          <p className="mt-0.5 text-[11px] text-neutral-400">
+            {wasUpdated ? 'Last saved' : 'Sent'} by {d.submitted_by_company ?? 'a party to this booking'} · {wasUpdated ? `updated ${formatTs(d.updated_at)}` : formatTs(d.submitted_at)}
+          </p>
+        </div>
+        {canEdit && (
+          <Link href={formHref} className="rounded-lg border border-[#e0d5c8] px-3 py-1.5 text-xs font-semibold text-neutral-600 transition-colors hover:border-[#fc3f07] hover:text-[#fc3f07]">
+            Edit
+          </Link>
+        )}
+      </div>
+      <div className="space-y-3">
+        <StopDetails label="PICKUP" badge="A" badgeClass="bg-[#f3ede4] text-[#fc3f07]" d={d} stop="pickup" />
+        <div className="ml-3.5 h-5 w-px bg-[#e8e0d6]" aria-hidden="true" />
+        <StopDetails label="DELIVERY" badge="B" badgeClass="bg-[#d1fae5] text-emerald-700" d={d} stop="delivery" />
+      </div>
+      <div className="mt-4 flex flex-wrap gap-4 border-t border-[#f0ece6] pt-3">
+        <div>
+          <p className="text-[10px] text-neutral-400">CUBIC FEET</p>
+          <p className="text-sm font-medium text-neutral-800">{d.cubic_feet.toLocaleString()} cu ft</p>
+        </div>
+        {d.weight && (
+          <div>
+            <p className="text-[10px] text-neutral-400">WEIGHT</p>
+            <p className="text-sm font-medium text-neutral-800">{d.weight.toLocaleString()} lbs</p>
+          </div>
+        )}
+        {d.item_count && (
+          <div>
+            <p className="text-[10px] text-neutral-400">ITEMS</p>
+            <p className="text-sm font-medium text-neutral-800">{d.item_count.toLocaleString()}</p>
+          </div>
+        )}
+      </div>
+      {d.shipment_description && (
+        <div className="mt-3">
+          <p className="text-[10px] text-neutral-400">SHIPMENT</p>
+          <p className="whitespace-pre-wrap text-sm text-neutral-700">{d.shipment_description}</p>
+        </div>
+      )}
+      {d.special_instructions && (
+        <div className="mt-3 rounded-xl border border-[#f0c896] bg-[#fffbf5] px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[1px] text-[#d93506]">Special instructions</p>
+          <p className="mt-1 whitespace-pre-wrap text-sm text-[#7a4a1a]">{d.special_instructions}</p>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function Skeleton() {
@@ -218,6 +326,8 @@ export default function BookingConfirmationPage({ id }: Props) {
         </div>
       </div>
 
+      <JobDetailsCard b={b} />
+
       {/* Both parties — contact info revealed post-booking */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {[
@@ -351,6 +461,7 @@ export default function BookingConfirmationPage({ id }: Props) {
         <ul className="space-y-2.5">
           {[
             'Both parties have been notified by email with this confirmation.',
+            'Either party submits the full job details: addresses, times and instructions.',
             'Use in-platform messaging for any pre-pickup coordination.',
             'The carrier will confirm pickup on the scheduled date.',
             'After delivery, both parties can leave a review.',

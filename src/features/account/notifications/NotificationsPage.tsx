@@ -21,6 +21,7 @@ const GROUPS: { label: string; items: { key: NotificationType; label: string; de
       { key: 'counter_accepted', label: 'Counteroffer accepted', description: 'When a carrier accepts your counteroffer.' },
       { key: 'bid_accepted', label: 'Bid accepted', description: 'When your bid wins a load.' },
       { key: 'bid_rejected', label: 'Bid not selected', description: 'When your bid is declined or another carrier is chosen.' },
+      { key: 'job_details', label: 'Job details received', description: 'When the other party on a booking sends or updates its full job details.' },
     ],
   },
   {

@@ -32,6 +32,8 @@ function getNotificationIcon(type: string): string {
       return '✅';
     case 'bid_rejected':
       return '❌';
+    case 'job_details':
+      return '📋';
     case 'review_received':
       return '⭐';
     case 'new_message':

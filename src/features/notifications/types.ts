@@ -6,6 +6,7 @@ export type NotificationType =
   | 'counter_accepted'
   | 'bid_accepted'
   | 'bid_rejected'
+  | 'job_details'
   | 'review_received'
   | 'new_message';
 
@@ -64,6 +65,7 @@ export interface NotificationPreferences {
   counter_accepted: boolean;
   bid_accepted: boolean;
   bid_rejected: boolean;
+  job_details: boolean;
   review_received: boolean;
   new_message: boolean;
 }
