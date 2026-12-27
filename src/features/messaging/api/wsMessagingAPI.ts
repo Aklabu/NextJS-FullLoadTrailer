@@ -6,6 +6,7 @@
 // the server then broadcasts the full payload (with attachments) to every connected client.
 
 import { getAccessToken } from '@/lib/api/tokens';
+import { endReplacedSession, SESSION_REPLACED_CLOSE_CODE } from '@/lib/api/session';
 import type { MessageAttachment } from './messagingAPI';
 import type { CommunityMessage } from './groupMessagingAPI';
 
@@ -80,7 +81,13 @@ function openLiveSocket<T>(path: string, handlers: LiveSocketHandlers<T>): { clo
       handlers.onMessage(msg);
     };
     // Also fires after a failed connection attempt
-    current.onclose = () => {
+    current.onclose = (event: CloseEvent) => {
+      // The account logged in on another browser — stop reconnecting and sign this one out
+      if (event.code === SESSION_REPLACED_CLOSE_CODE) {
+        stopped = true;
+        endReplacedSession();
+        return;
+      }
       if (socket === current) scheduleReconnect();
     };
   }

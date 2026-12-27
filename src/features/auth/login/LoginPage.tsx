@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { loginStep1, verifyOtp, type LoginTokenData } from '@/features/auth/api/authApi';
 import { setTokens } from '@/lib/api/tokens';
 import { ApiError } from '@/lib/api/client';
+import { SESSION_REPLACED_CODE, takeSignedOutReason } from '@/lib/api/session';
 
 // Step 1: credentials form — Step 2: OTP entry after credentials verified
 type LoginStep = 'credentials' | 'otp';
@@ -56,6 +57,15 @@ export default function LoginPage() {
   const [step2State, setStep2State] = useState<StepState>('idle');
   const [step2Error, setStep2Error] = useState('');
   const [resendCooldown, setResendCooldown] = useState(0);
+
+  // Set when this browser was signed out because the account logged in on another browser
+  const [signedOutElsewhere, setSignedOutElsewhere] = useState(false);
+
+  useEffect(() => {
+    // sessionStorage only exists in the browser, so this is read after mount
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (takeSignedOutReason() === SESSION_REPLACED_CODE) setSignedOutElsewhere(true);
+  }, []);
 
   function handleFieldChange(e: React.ChangeEvent<HTMLInputElement>) {
     setFields((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -200,6 +210,17 @@ export default function LoginPage() {
                   <Link href="/auth/signup" className="font-semibold text-[#fc3f07] underline underline-offset-2 hover:text-[#d93506]">Create an account</Link>
                 </p>
               </div>
+
+              {/* Signed out by a login on another browser */}
+              {signedOutElsewhere && step1State !== 'error' && (
+                <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" /></svg>
+                  <div className="text-sm" role="status">
+                    <p className="font-semibold text-amber-800">You were signed out</p>
+                    <p className="mt-0.5 text-amber-700">Your account was logged in on another browser. Only one browser can stay signed in at a time — logging in here will sign the other one out.</p>
+                  </div>
+                </div>
+              )}
 
               {/* Email not verified banner */}
               {isNotVerified && (

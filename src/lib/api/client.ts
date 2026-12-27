@@ -2,6 +2,7 @@
 // Handles: base URL, auth header injection, 401 token refresh, standard error shape.
 
 import { getAccessToken, getRefreshToken, setTokens, clearTokens } from './tokens';
+import { endReplacedSession, isSessionReplaced } from './session';
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://127.0.0.1:8000';
 
@@ -29,7 +30,13 @@ async function tryRefreshTokens(): Promise<boolean> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refresh }),
     });
-    if (!res.ok) { clearTokens(); return false; }
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      // Another browser logged in to this account — sign this one out
+      if (isSessionReplaced(body?.errors)) endReplacedSession();
+      clearTokens();
+      return false;
+    }
     const data = await res.json();
     if (data.access) {
       // Use new refresh token if server rotates, otherwise keep the existing one
@@ -70,6 +77,15 @@ export async function apiFetch<T = unknown>(path: string, options: FetchOptions 
   }
 
   const res = await fetch(`${API_BASE}${path}`, { ...fetchOptions, headers });
+
+  // 401 session_replaced — another browser logged in to this account, so refreshing can't help
+  if (res.status === 401) {
+    const body = await res.clone().json().catch(() => ({}));
+    if (isSessionReplaced(body?.errors)) {
+      endReplacedSession();
+      throw new ApiError(401, body.message, body.errors);
+    }
+  }
 
   // 401 — try token refresh once, then retry
   if (res.status === 401 && !skipRefresh && !skipAuth) {

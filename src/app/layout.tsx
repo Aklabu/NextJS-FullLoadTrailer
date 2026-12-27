@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { NotificationProvider } from "@/features/notifications";
 import { DateInputClickFix } from "@/components/DateInputClickFix";
+import { SessionWatcher } from "@/features/auth/session";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,6 +31,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-full bg-white text-neutral-900">
         <DateInputClickFix />
+        {/* One browser per account: signs this one out after a login elsewhere */}
+        <SessionWatcher />
         <NotificationProvider>
           {children}
         </NotificationProvider>

@@ -252,6 +252,12 @@ export async function patchMe(fields: Partial<{
   });
 }
 
+// GET /api/accounts/me/session/  — 200 while this browser holds the account's latest login.
+// A 401 session_replaced is handled inside apiFetch, which signs this browser out.
+export async function checkSession(): Promise<void> {
+  await apiFetch('/api/accounts/me/session/');
+}
+
 // GET /api/accounts/me/verification-status/
 export async function getVerificationStatus(): Promise<VerificationStatusResponse> {
   return apiFetch<VerificationStatusResponse>('/api/accounts/me/verification-status/');
