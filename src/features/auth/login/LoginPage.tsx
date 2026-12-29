@@ -213,11 +213,18 @@ export default function LoginPage() {
 
               {/* Signed out by a login on another browser */}
               {signedOutElsewhere && step1State !== 'error' && (
-                <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" /></svg>
-                  <div className="text-sm" role="status">
-                    <p className="font-semibold text-amber-800">You were signed out</p>
-                    <p className="mt-0.5 text-amber-700">Your account was logged in on another browser. Only one browser can stay signed in at a time — logging in here will sign the other one out.</p>
+                <div className="mb-6 flex items-center gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4" role="status">
+                  {/* Laptop with a person on screen — another browser holds the session */}
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 shrink-0 text-red-600" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                    <rect x="7" y="9" width="34" height="23" rx="2.5" stroke="currentColor" strokeWidth="3" />
+                    <circle cx="24" cy="18" r="4" fill="currentColor" />
+                    <path d="M16.5 30c0-4.1 3.4-6.5 7.5-6.5s7.5 2.4 7.5 6.5" fill="currentColor" />
+                    <path d="M3 36h42l-2.5 3.5a2 2 0 01-1.6.8H7.1a2 2 0 01-1.6-.8L3 36z" fill="currentColor" />
+                  </svg>
+                  <div className="self-stretch w-px shrink-0 bg-red-600/70" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-bold leading-snug text-red-600">Your account was signed in on another browser.</p>
+                    <p className="mt-1 text-sm leading-relaxed text-neutral-700">So you were signed out here. Logging in again will sign out the other session.</p>
                   </div>
                 </div>
               )}
