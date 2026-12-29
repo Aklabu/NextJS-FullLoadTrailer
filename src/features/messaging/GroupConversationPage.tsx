@@ -2,8 +2,8 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { ROLE_COLORS } from './groupTypes';
 import RoleBadge from './RoleBadge';
+import RoleAvatar from './RoleAvatar';
 import { getCommunityHistory, sendCommunityMessage } from './api/groupMessagingAPI';
 import type { CommunityMessage, CommunityAttachment, CommunityRole } from './api/groupMessagingAPI';
 import { createCommunitySocket } from './api/wsMessagingAPI';
@@ -54,46 +54,6 @@ function formatFileSize(bytes: number) {
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
 // Messages show only the role; the company name appears when you hover or focus the initials
-function Avatar({ name, role }: { name: string; role: string }) {
-  const initials = name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-  const color = ROLE_COLORS[role] ?? '#6b7280';
-  return (
-    <div className="group relative shrink-0">
-      <div
-        tabIndex={0}
-        aria-label={name}
-        className="flex h-8 w-8 cursor-default items-center justify-center rounded-full text-[11px] font-bold text-white outline-none transition-shadow group-hover:ring-4 focus-visible:ring-4"
-        style={{ background: color, ['--tw-ring-color' as string]: `${color}33` }}
-      >
-        {initials}
-      </div>
-      {/* Profile card above the initials, so it never covers the message text */}
-      <div
-        role="tooltip"
-        className="pointer-events-none absolute bottom-full left-0 z-30 mb-3 translate-y-1 opacity-0 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
-      >
-        <div
-          className="overflow-hidden rounded-2xl border border-[#e8e0d6] bg-white shadow-[0_12px_32px_rgba(43,21,8,0.16)]"
-          style={{ backgroundImage: `linear-gradient(180deg, ${color}14, #ffffff 70%)` }}
-        >
-          <div className="h-1" style={{ background: color }} />
-          <div className="flex items-center gap-3 px-4 py-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white shadow-sm" style={{ background: color }}>
-              {initials}
-            </div>
-            <div>
-              <p className="whitespace-nowrap text-[15px] font-semibold leading-tight text-neutral-900">{name}</p>
-              <div className="mt-1.5"><RoleBadge role={role} /></div>
-            </div>
-          </div>
-        </div>
-        {/* Arrow pointing down at the initials */}
-        <span className="absolute -bottom-[6px] left-[11px] h-3 w-3 rotate-45 border-b border-r border-[#e8e0d6] bg-white" aria-hidden="true" />
-      </div>
-    </div>
-  );
-}
-
 function StagedFile({ file, onRemove }: { file: File; onRemove: () => void }) {
   const isImage = file.type.startsWith('image/');
   const [preview, setPreview] = useState<string | null>(null);
@@ -152,7 +112,7 @@ function AttachmentView({ att, isMe }: { att: CommunityAttachment; isMe: boolean
 function MessageBubble({ message, isMe }: { message: CommunityMessage; isMe: boolean }) {
   return (
     <div className={`mb-4 flex gap-2.5 ${isMe ? 'flex-row-reverse' : 'flex-row'}`}>
-      {!isMe && <Avatar name={message.sender_name} role={message.sender_role} />}
+      {!isMe && <RoleAvatar name={message.sender_name} role={message.sender_role} />}
 
       <div className={`flex max-w-[60%] flex-col gap-1 ${isMe ? 'items-end' : 'items-start'}`}>
         {!isMe && (

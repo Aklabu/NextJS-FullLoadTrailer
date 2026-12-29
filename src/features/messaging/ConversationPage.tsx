@@ -13,6 +13,7 @@ import type { ThreadMessage, ConversationDetail } from './api/conversationAPI';
 import type { WsStatus } from './api/wsMessagingAPI';
 import type { MessageJobTag } from './api/messagingAPI';
 import { ROLE_LABELS } from '@/lib/roles';
+import RoleAvatar, { PlainAvatar } from './RoleAvatar';
 
 // One conversation holds every job with this company — a message sent from a job's page says which job it is about
 function jobTagLabel(m: MessageJobTag): string | null {
@@ -276,9 +277,7 @@ export default function ConversationPage({ conversationId }: Props) {
         <div className="mb-4 shrink-0 rounded-2xl border border-[#e8e0d6] bg-white p-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ background: '#2b1508' }} aria-hidden="true">
-                {counterparty?.company_name.slice(0, 2).toUpperCase()}
-              </div>
+              <PlainAvatar name={counterparty?.company_name ?? ''} role={counterparty?.role} />
               <div>
                 <p className="text-sm font-semibold text-neutral-800">{counterparty?.company_name}</p>
                 <p className="text-xs text-neutral-400">{counterparty?.role ? (ROLE_LABELS[counterparty.role] ?? counterparty.role) : null}</p>
@@ -326,9 +325,10 @@ export default function ConversationPage({ conversationId }: Props) {
               {group.messages.map((m) => {
                 const isMe = (currentUserName !== null && m.sender_name === currentUserName) || m.status === 'sending' || m.status === 'error';
                 return (
-                  <div key={m.id} className={`mb-4 flex ${isMe ? 'justify-end' : 'justify-start'}`}>
+                  <div key={m.id} className={`mb-4 flex gap-2.5 ${isMe ? 'justify-end' : 'justify-start'}`}>
+                    {/* In a direct chat every incoming message is from the other company */}
+                    {!isMe && <RoleAvatar name={m.sender_name} role={counterparty?.role ?? ''} />}
                     <div className={`max-w-[60%] ${isMe ? 'items-end' : 'items-start'} flex flex-col gap-1`}>
-                      {!isMe && <p className="text-[11px] font-medium text-neutral-500">{m.sender_name}</p>}
                       <div
                         className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${isMe ? 'rounded-tr-sm text-white' : 'rounded-tl-sm border border-[#f0ece6] bg-[#fafaf8] text-neutral-800'}`}
                         style={{ background: isMe ? '#fc3f07' : undefined }}
