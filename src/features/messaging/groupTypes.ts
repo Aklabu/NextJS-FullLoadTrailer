@@ -18,10 +18,11 @@ export type GroupMessage = {
   status: 'sent' | 'sending' | 'error';
 };
 
+// Strong role colors shared by every avatar, badge and hover card in the chats
 export const ROLE_COLORS: Record<string, string> = {
-  shipper: '#a855f7',   // purple
-  broker: '#f97316',    // orange
-  carrier: '#e879f9',   // magenta
+  shipper: '#9b19f5',   // purple — moving company
+  broker: '#ff6a00',    // orange — household goods broker
+  carrier: '#ec0c8c',   // magenta — carrier
 };
 
 export { ROLE_LABELS } from '@/lib/roles';
