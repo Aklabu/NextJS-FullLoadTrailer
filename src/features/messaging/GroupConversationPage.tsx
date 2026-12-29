@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
-import { ROLE_COLORS, ROLE_LABELS } from './groupTypes';
+import { ROLE_COLORS } from './groupTypes';
+import RoleBadge from './RoleBadge';
 import { getCommunityHistory, sendCommunityMessage } from './api/groupMessagingAPI';
 import type { CommunityMessage, CommunityAttachment, CommunityRole } from './api/groupMessagingAPI';
 import { createCommunitySocket } from './api/wsMessagingAPI';
@@ -52,15 +53,43 @@ function formatFileSize(bytes: number) {
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
+// Messages show only the role; the company name appears when you hover or focus the initials
 function Avatar({ name, role }: { name: string; role: string }) {
   const initials = name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const color = ROLE_COLORS[role] ?? '#6b7280';
   return (
-    <div
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
-      style={{ background: ROLE_COLORS[role] ?? '#6b7280' }}
-      aria-hidden="true"
-    >
-      {initials}
+    <div className="group relative shrink-0">
+      <div
+        tabIndex={0}
+        aria-label={name}
+        className="flex h-8 w-8 cursor-default items-center justify-center rounded-full text-[11px] font-bold text-white outline-none transition-shadow group-hover:ring-4 focus-visible:ring-4"
+        style={{ background: color, ['--tw-ring-color' as string]: `${color}33` }}
+      >
+        {initials}
+      </div>
+      {/* Profile card above the initials, so it never covers the message text */}
+      <div
+        role="tooltip"
+        className="pointer-events-none absolute bottom-full left-0 z-30 mb-3 translate-y-1 opacity-0 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
+      >
+        <div
+          className="overflow-hidden rounded-2xl border border-[#e8e0d6] bg-white shadow-[0_12px_32px_rgba(43,21,8,0.16)]"
+          style={{ backgroundImage: `linear-gradient(180deg, ${color}14, #ffffff 70%)` }}
+        >
+          <div className="h-1" style={{ background: color }} />
+          <div className="flex items-center gap-3 px-4 py-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white shadow-sm" style={{ background: color }}>
+              {initials}
+            </div>
+            <div>
+              <p className="whitespace-nowrap text-[15px] font-semibold leading-tight text-neutral-900">{name}</p>
+              <div className="mt-1.5"><RoleBadge role={role} /></div>
+            </div>
+          </div>
+        </div>
+        {/* Arrow pointing down at the initials */}
+        <span className="absolute -bottom-[6px] left-[11px] h-3 w-3 rotate-45 border-b border-r border-[#e8e0d6] bg-white" aria-hidden="true" />
+      </div>
     </div>
   );
 }
@@ -127,12 +156,7 @@ function MessageBubble({ message, isMe }: { message: CommunityMessage; isMe: boo
 
       <div className={`flex max-w-[60%] flex-col gap-1 ${isMe ? 'items-end' : 'items-start'}`}>
         {!isMe && (
-          <div className="flex items-baseline gap-2">
-            <span className="text-[12px] font-semibold text-neutral-700">{message.sender_name}</span>
-            <span className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white" style={{ background: ROLE_COLORS[message.sender_role] ?? '#6b7280' }}>
-              {ROLE_LABELS[message.sender_role]}
-            </span>
-          </div>
+          <RoleBadge role={message.sender_role} />
         )}
 
         <div
@@ -387,12 +411,7 @@ export default function GroupConversationPage() {
             </div>
           </div>
           <div className="hidden sm:flex items-center gap-3 shrink-0">
-            {Object.entries(ROLE_LABELS).map(([role, label]) => (
-              <span key={role} className="flex items-center gap-1 text-[10px] text-neutral-500">
-                <span className="h-2 w-2 rounded-full" style={{ background: ROLE_COLORS[role] }} aria-hidden="true" />
-                {label}
-              </span>
-            ))}
+            {(['shipper', 'carrier', 'broker'] as const).map((role) => <RoleBadge key={role} role={role} />)}
             {/* WS connection indicator */}
             {!loading && (
               <span className="flex items-center border-l border-[#e8e0d6] pl-3" title={wsStyle.label}>
@@ -422,9 +441,7 @@ export default function GroupConversationPage() {
           {currentUserName && (
             <div className="sticky -top-4 z-10 -mx-4 -mt-4 mb-3 flex items-center justify-end gap-2 border-b border-[#f0ece6] bg-white/95 px-4 py-2 backdrop-blur">
               <span className="text-[11px] text-neutral-400">Posting as</span>
-              <span className="rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white" style={{ background: ROLE_COLORS[currentUserRole] ?? '#6b7280' }}>
-                {ROLE_LABELS[currentUserRole]}
-              </span>
+              <RoleBadge role={currentUserRole} />
             </div>
           )}
 
@@ -502,7 +519,7 @@ export default function GroupConversationPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Message the community… (Enter to send, Shift+Enter for new line)"
+            placeholder="Message the community…"
             rows={1}
             className="flex-1 resize-none bg-transparent text-sm text-neutral-900 placeholder:text-neutral-400 outline-none leading-relaxed"
             style={{ minHeight: 24, maxHeight: 120 }}

@@ -394,7 +394,7 @@ export default function ConversationPage({ conversationId }: Props) {
           </button>
           <textarea value={input} onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(e as unknown as React.FormEvent); } }}
-            placeholder="Type a message… (Enter to send, Shift+Enter for new line)"
+            placeholder="Type a message…"
             rows={1}
             className="flex-1 resize-none rounded-xl border border-[#e0d5c8] bg-[#fafaf8] px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors focus:border-[#fc3f07] focus:ring-2 focus:ring-[#fc3f07]/20"
             style={{ maxHeight: 120, overflowY: 'auto' }}
